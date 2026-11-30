@@ -91,7 +91,7 @@ def test_streamlit_interview_with_local_fastapi(monkeypatch, count, fail_second)
             assert ui.session_state["current_screen"] == "question"
             assert ui.session_state["current_question_index"] == index
             assert ui.session_state["_anonymous_visitor_token"] == "preserved-session-identity"
-            assert len(ui.session_state["prepared_questions"]) == count
+            assert len(ui.session_state["prepared_questions"]) == 1
             questions.append(ui.session_state["current_question"])
             ui.run()  # A normal rerun must not generate or evaluate again.
             ui.text_area(key="answer").input(

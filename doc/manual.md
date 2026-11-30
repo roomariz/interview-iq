@@ -1,6 +1,7 @@
 # User Manual
 
 ## Overview
+The local Next.js frontend is in `web/`: see [the web frontend guide](vercel-frontend.md) for startup and supported screens. New interviews generate one adaptive question per request; five-question sessions still contain five steps. Question generation may use a local fallback after provider failure; a question alone does not prove live AI is working. Evaluation failures record no fabricated scores. No Vercel frontend has been deployed; [the proposal](vercel-frontend-deployment-proposal.md) awaits approval.
 
 The proposed Community Cloud app is a demonstration using mocked responses. A persistent notice labels questions, scores, confidence, coaching and summaries as illustrative; downloaded evaluation JSON carries the same notice. Use synthetic data. Deployment is pending the [Community Cloud proposal](streamlit-community-cloud-proposal.md), including its hosted workflow blocker.
 

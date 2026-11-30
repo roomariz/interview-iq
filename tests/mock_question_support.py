@@ -4,6 +4,7 @@ import json
 
 from api import interview
 from deployment.mock_questions import REQUEST, bind_request, question_bundle
+from interview_app_backend.llm.question_contract import request_contract
 
 
 def configure_questions(monkeypatch, *, count=5):
@@ -18,9 +19,14 @@ def configure_questions(monkeypatch, *, count=5):
         requests.append(kwargs)
         return generate(**kwargs)
 
-    def reply(*args, **kwargs):
+    def reply(prompt, *args, **kwargs):
         attempts.append(REQUEST.get()["question_index"])
-        return json.dumps(question_bundle(REQUEST.get()))
+        request = REQUEST.get()
+        contract = request_contract(prompt)
+        if contract["count"] == 1:
+            kind = next(key for key, value in contract["distribution"].items() if value)
+            request = {**request, "question_type": kind}
+        return json.dumps(question_bundle(request))
 
     monkeypatch.setattr(service, "get_next_question_for_session", bind_request(record))
     monkeypatch.setattr(service, "call_llm", reply)

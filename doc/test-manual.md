@@ -1,5 +1,5 @@
 # Test Manual
-
+Next.js checks: [frontend verification](vercel-frontend.md). Run `npm run test`, `npm run typecheck`, `npm run lint`, `npm run build` and `npm run test:e2e` from `web/`; browser checks start only loopback fixture services. Run Python regressions `tests/test_single_question_steps.py`, `tests/test_uvicorn_private_logging.py` and `tests/test_ollama_failure_diagnostics.py` in explicit test mode. Check one-question steps, retries, privacy, Uvicorn formatting and allowlisted provider errors without raw output or credentials. Restart servers after changes. Hosted verification awaits [approval](vercel-frontend-deployment-proposal.md).
 ## Manual Checks
 
 1. Follow [HTTP backend separation local setup](http-backend-integration.md): start FastAPI on port 8000 and Streamlit separately, with matching server secrets and `BACKEND_API_URL`.

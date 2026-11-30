@@ -33,14 +33,16 @@ def context(request: ContextRequest):
         gap_analysis=analyse_gaps(request.cv_context, request.jd_context),
         model=settings.MODEL_NAME, provider=settings.LLM_PROVIDER, free_mode=free,
         session_question_limit=get_question_count(settings.MODEL_NAME),
-        question_list_count=1 if free else get_question_count(settings.MODEL_NAME),
+        question_list_count=1,
     )
 
 
 @router.post("/question", response_model=QuestionResponse)
 def question(request: QuestionRequest):
-    expected = 1 if is_free_model(settings.MODEL_NAME) else get_question_count(settings.MODEL_NAME)
-    if request.question_list_count != expected:
+    # New sessions request one adaptive step; retain explicit legacy batch clients.
+    legacy_count = 1 if is_free_model(settings.MODEL_NAME) else get_question_count(settings.MODEL_NAME)
+    expected = request.question_list_count
+    if expected not in {1, legacy_count}:
         raise HTTPException(422, "question_count")
     clear_last_llm_call_metadata()
     result = question_service.get_next_question_for_session(**request.model_dump(), return_meta=True)

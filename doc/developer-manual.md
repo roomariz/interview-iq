@@ -1,5 +1,5 @@
 # Developer Manual
-
+See [Next.js frontend architecture and verification](vercel-frontend.md). The separate `web/` application uses server-only API routes. Context advertises one question per request, independently of session length; explicit legacy batches remain supported. Uvicorn access records retain five redacted formatter arguments; logger filters remove coloured overrides. Ollama failures expose allowlisted reason/task categories, bounded attempt numbers and numeric HTTP status only. Provider failures remain separate from logging errors. Deployment is subject to [the proposal](vercel-frontend-deployment-proposal.md).
 ## Scope
 
 HTTP backend separation separates Streamlit and FastAPI through authenticated HTTP; see [contracts, local setup and Vercel review](http-backend-integration.md), [file inventory](http-backend-file-inventory.md) and [test results](http-backend-test-results.md). CI pins Ubuntu 24.04 for Playwright 1.53.x.

@@ -225,6 +225,10 @@ PRD → Architecture → Features → Mockups
 
 | 2026-11-19 | security | Explicitly approved one reboot of the existing private Streamlit app to load published 12db45a; preserve secrets, access settings and Vercel resources | User reboot approval |
 
+| 2026-11-23 | architecture | Convert the Streamlit frontend to Next.js for Vercel and prepare a deployment proposal; retain the Python API, keep work local and require separate deployment approval | User migration scope |
+| 2026-11-30 | UX | Numbered variants of the same mock question are semantic duplicates; progression tests do not establish question diversity or real backend integration | User correction during manual verification |
+| 2026-11-30 | architecture | Generate one adaptive question per request while retaining the session length; fix Uvicorn privacy-formatting errors locally with mocked verification, no deployment or live provider calls | User correction and traceback fix |
+| 2026-11-30 | security | Stage and commit the reviewed frontend migration and local backend corrections on the current feature branch; no push or deployment | User Git commit request |
 **Note:** MUST log any user correction or constraint in the table above.
 Categories: `architecture`, `security`, `UX`, `performance`
 

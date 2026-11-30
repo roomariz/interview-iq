@@ -9,6 +9,10 @@ LLM_LOGGER = "llm"
 
 def setup_logging() -> None:
     install()
+    for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+        logger = logging.getLogger(name)
+        if not any(isinstance(item, PrivateFields) for item in logger.filters):
+            logger.addFilter(PrivateFields())
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("openai").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)

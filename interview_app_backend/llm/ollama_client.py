@@ -79,6 +79,7 @@ class OllamaCloudClient:
             failure = "invalid_response"
             retryable = True
             validation_error = None
+            status_code = None
             try:
                 timeout = remaining(settings.LLM_TIMEOUT)
                 response = provider_call(lambda: requests.post(
@@ -88,6 +89,7 @@ class OllamaCloudClient:
                     timeout=timeout,
                     allow_redirects=False,
                 ), timeout)
+                status_code = response.status_code
                 if response.status_code != 200:
                     status = response.status_code
                     failure = {401: "authentication_failed", 403: "authentication_failed", 429: "rate_limited"}.get(status, f"http_{status}")
@@ -112,7 +114,8 @@ class OllamaCloudClient:
             except (ValueError, TypeError, ValidationError) as exc:
                 failure = "invalid_json_or_schema"
                 validation_error = exc
-            LOGGER.warning("OLLAMA_FAILURE", extra={"reason": failure, "attempt": attempt, "task": task_name})
+            LOGGER.warning("OLLAMA_FAILURE", extra={"reason": failure, "attempt": attempt,
+                                                    "task": task_name, "status_code": status_code})
             if not retryable or attempt == MAX_ATTEMPTS:
                 raise RuntimeError(f"Ollama Cloud request failed ({failure}). Please check configuration or try again.") from validation_error
             pause(2 ** (attempt - 1))
