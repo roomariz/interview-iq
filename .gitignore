@@ -27,3 +27,9 @@ venv/
 *.log
 debug_*.png
 debug_full_*.png
+.phase4a-local/
+.verification-local/
+node_modules/
+.next/
+*.tsbuildinfo
+web/test-results/
