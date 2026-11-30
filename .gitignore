@@ -20,7 +20,8 @@ venv/
 115.md
 .codex/
 .vercel/
-.streamlit/
+.streamlit/*
+!.streamlit/config.toml
 .vscode/
 .gstack/
 .gstack/
@@ -33,3 +34,5 @@ node_modules/
 .next/
 *.tsbuildinfo
 web/test-results/
+playwright-report/
+test-results/
