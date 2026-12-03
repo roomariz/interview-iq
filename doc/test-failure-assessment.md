@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Existing failure assessment — 17 November 2026
 
 All 12 identities match the established merge baseline. Each was reviewed against

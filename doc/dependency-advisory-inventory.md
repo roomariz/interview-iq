@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Dependency advisory identifiers before remediation
 
 Recorded from the 16 November 2026 merge audit; reviewed on 17 November 2026.

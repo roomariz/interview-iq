@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Protected mock Preview update results
 
 Completed 17 November 2026, 22:40 CET. All LLM responses were synthetic; no live inference.

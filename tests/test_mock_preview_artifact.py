@@ -21,7 +21,7 @@ def test_packaged_mock_is_isolated_and_completes_five_questions(artifact):
     assert set(receipt["overlayFiles"]) == {"deployment/mock_preview.py", "deployment/mock_questions.py"}
     assert "mock_preview.py" in receipt["files"]
     assert "mock_questions.py" in receipt["files"]
-    assert not any(name.startswith(("deployment/", "interview_app_frontend/", "tests/", "doc/", ".env"))
+    assert not any(name.startswith(("deployment/", "web/", "tests/", "doc/", ".env"))
                    for name in receipt["files"])
     assert "from mock_preview import install" in (output / "api/index.py").read_text()
     root = Path(__file__).resolve().parents[1]

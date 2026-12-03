@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Anonymous quota design proposal — assessment only
 
 Current controls share 30 authenticated HTTP requests per 60-second Redis window

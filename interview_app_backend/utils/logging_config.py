@@ -16,8 +16,6 @@ def setup_logging() -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     logging.getLogger("openai").setLevel(logging.WARNING)
     logging.getLogger("httpcore").setLevel(logging.WARNING)
-    logging.getLogger("streamlit.runtime.scriptrunner").setLevel(logging.ERROR)
-    logging.getLogger("streamlit.runtime.context").setLevel(logging.ERROR)
 
     formatter = DiagnosticFormatter(
         "%(asctime)s | %(levelname)s | %(name)s | %(message)s",

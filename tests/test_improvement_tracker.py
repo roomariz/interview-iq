@@ -1,7 +1,5 @@
 import unittest
 import os
-import json
-from unittest.mock import patch, mock_open
 
 from interview_app_backend.services.improvement_tracker import ImprovementTracker
 

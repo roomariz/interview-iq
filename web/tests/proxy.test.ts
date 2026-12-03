@@ -29,7 +29,7 @@ test("server owns authentication and visitor identity; safe output contains no s
 });
 test("visitor signature agrees with the existing Python backend", () => {
   const token = issueVisitor(env.BACKEND_VISITOR_SIGNING_KEY);
-  const result = spawnSync(process.platform === "win32" ? ".venv/Scripts/python.exe" : ".venv/bin/python", ["-c",
+  const result = spawnSync(process.env.PYTHON || "python", ["-c",
     "import sys; from shared.visitor_identity import validate; assert len(validate(sys.argv[1], sys.argv[2])) == 64",
     token, env.BACKEND_VISITOR_SIGNING_KEY], { cwd: "..", encoding: "utf8" });
   assert.equal(result.status, 0, result.stderr || String(result.error));

@@ -1,6 +1,9 @@
 from typing import Optional
 from interview_app_backend.services.gap_analysis_service import analyse_gaps
-from interview_app_backend.services.question_distribution import QuestionType, get_question_type_prompt
+from interview_app_backend.services.question_distribution import (
+    QuestionType as QuestionType,
+    get_question_type_prompt as get_question_type_prompt,
+)
 
 
 def generate_adaptive_followup(

@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Protected mocked workflow and lease recovery proposal
 
 Prepared 18 November 2026. **Not executed; separate approval required.**

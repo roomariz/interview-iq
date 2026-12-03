@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Protected mock question-progression verification proposal
 
 18 November 2026. Phase 6A approval boundary: **prepared locally; do not deploy**.

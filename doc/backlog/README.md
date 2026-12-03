@@ -16,7 +16,7 @@ Workstreams:
 
 ## Workstream Prefixes
 
-- `frontend:` marks user interface, Streamlit, and screen-flow tasks.
+- `frontend:` marks user interface, Next.js, and screen-flow tasks.
 - `backend:` marks API, data-processing, validation, and model-integration tasks.
 - Use the prefix on every backlog item so ownership is clear at a glance.
 
@@ -26,7 +26,7 @@ Workstreams:
 
 ## Reusable Component Rule
 
-- Build frontend screens with reusable Streamlit layout and style helpers first, then provide screen-specific content and actions.
+- Build frontend screens with reusable Next.js layout and style helpers first, then provide screen-specific content and actions.
 - Keep shared styling in one place so welcome, setup, feedback, and summary screens can reuse the same shell and spacing rules.
 
 ## Phase Files

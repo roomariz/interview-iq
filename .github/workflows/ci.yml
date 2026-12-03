@@ -1,28 +1,45 @@
 name: CI
-
 on:
   push:
   pull_request:
-
 jobs:
-  test:
-    # Keep the runner compatible with the pinned Playwright 1.53.x release.
+  backend:
     runs-on: ubuntu-24.04
-
+    env:
+      APP_ENV: test
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          python-version: '3.11'
-
-      - name: Install dependencies
-        run: pip install -r requirements.txt
-
-      - name: Install Playwright Chromium
-        run: playwright install --with-deps chromium
-
-      - name: Run pytest
-        run: pytest
+          python-version-file: .python-version
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pip check
+      - run: python scripts/check_dependency_manifests.py
+      - run: python -m ruff check .
+      - run: python -m pytest
+  frontend:
+    runs-on: ubuntu-24.04
+    env:
+      APP_ENV: test
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install -r requirements-dev.txt
+        working-directory: .
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - name: Production build and browser lifecycle regression
+        run: npm run test:e2e

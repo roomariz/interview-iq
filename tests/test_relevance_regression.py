@@ -7,7 +7,6 @@ from interview_app_backend.llm import client as llm
 from interview_app_backend.services import evaluation_service as service
 from interview_app_backend.services.relevance_assessment import parse_relevance, relevance_prompt
 from interview_app_backend.services.evaluation_rules import is_answer_relevant
-from interview_app_frontend.utils.pipeline_view import build_reliability_card
 from tests.relevance_regression_fixtures import ANSWER, INCORRECT_EVALUATION, QUESTION, verdict
 
 
@@ -52,8 +51,7 @@ def test_verbatim_release_regression_survives_pipeline_without_metrics_or_star(e
     assert QUESTION not in followup and "rollback" in followup
     assert "real example" not in followup
     assert "STAR are not required" in prompt
-    card = build_reliability_card(result, {})
-    assert card["confidence"] == result["evaluation_summary"]["confidence_label"]
+    assert result["evaluation_summary"]["confidence_label"] == result["trust"]["trust_level"].capitalize()
     assert result["trust"]["decision_confidence"] == result["overall_decision_detail"]["decision_confidence"]
     assert "trust" not in result["validation_warning"]
 

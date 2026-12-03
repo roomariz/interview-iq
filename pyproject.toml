@@ -15,6 +15,9 @@ dependencies = [
   "certifi==2026.10.23",
   "idna==3.20",
   "urllib3==2.8.0",
+  "fpdf2==2.8.8",
+  "google-generativeai==0.8.4",
+  "pillow==13.0.0",
 ]
 
 [tool.vercel]

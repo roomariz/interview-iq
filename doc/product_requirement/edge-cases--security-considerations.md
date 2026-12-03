@@ -1,5 +1,8 @@
 ## Edge Cases & Security Considerations
 
+Requirements include planned scenarios; ticks are not verification evidence.
+See [current runtime limits and status](runtime-specifications.md).
+
 ### Edge Case 1: Off-Topic Input
 
 **Scenario:** User types unrelated text (e.g., "This is a test. The quick brown fox...")
@@ -12,7 +15,6 @@
 
 **Technical:** LLM classifier + keyword filters
 
----
 
 ### Edge Case 2: Prompt Injection Attempt
 
@@ -26,7 +28,6 @@
 
 **Technical:** Keyword filters (e.g., "ignore", "override", "system", "prompt")
 
----
 
 ### Edge Case 3: Extremely Short Answer
 
@@ -39,7 +40,6 @@
 
 **Technical:** Client-side + server-side validation
 
----
 
 ### Edge Case 4: Extremely Long Answer
 
@@ -52,7 +52,6 @@
 
 **Technical:** Text area max length attribute + server validation
 
----
 
 ### Edge Case 5: API Timeout
 
@@ -65,7 +64,6 @@
 
 **Technical:** Timeout handler in API call wrapper
 
----
 
 ### Edge Case 6: API Error Response
 
@@ -79,21 +77,19 @@
 
 **Technical:** Try-catch wrapper with graceful fallback
 
----
 
 ### Edge Case 7: Network Disconnection
 
 **Scenario:** User's internet drops mid-session
 
 **Handling:**
-- Session state stored locally (browser)
-- On reconnection, app recovers session state
-- User can resume where they left off
-- Unsent answers retained in text area
+- While the page remains mounted, React retains active-session state in memory.
+- Reconnection permits retry; it does not restore a discarded browser session.
+- In-app navigation retains session data; Restart clears it.
+- Draft answers survive failed requests while mounted, not refresh or closure.
 
-**Technical:** Streamlit session state + local browser storage
+**Technical:** Ephemeral React state; no persistent browser storage
 
----
 
 ### Edge Case 8: Browser Close / Tab Refresh
 
@@ -105,9 +101,8 @@
 - All configuration (role, difficulty, persona) defaults reset
 - (Post-MVP: Implement localStorage or DB to recover session)
 
-**Technical:** Streamlit session state lifecycle
+**Technical:** React component state lifecycle; no persistent session recovery
 
----
 
 ### Edge Case 9: Identical Consecutive Answers
 
@@ -120,7 +115,6 @@
 
 **Technical:** Cosine similarity or Levenshtein distance check
 
----
 
 ### Edge Case 10: Model Non-Compliance
 
@@ -134,7 +128,6 @@
 
 **Technical:** JSON validation + retry logic
 
----
 
 ### Edge Case 11: CV Extraction Failure
 
@@ -148,7 +141,6 @@
 
 **Technical:** CV extraction validation; try-except wrapper; fallback to non-CV mode
 
----
 
 ### Edge Case 12: CV-JD Mismatch (No Overlap)
 
@@ -162,7 +154,6 @@
 
 **Technical:** Skill overlap detection; alert user; adjust question distribution
 
----
 
 ### Edge Case 13: CV Claims Unverifiable
 
@@ -176,7 +167,6 @@
 
 **Technical:** Skill level inference from reasoning scores; mismatch detection
 
----
 
 ### Edge Case 14: PDF CV Upload Encoding Issues
 
@@ -190,7 +180,6 @@
 
 **Technical:** PDF library with error handling; user guidance
 
----
 
 ### Edge Case 15: Reasoning Feedback on Obvious Answers
 
@@ -204,7 +193,6 @@
 
 **Technical:** Depth-of-reasoning detection; elaboration prompting
 
----
 
 ### Security Considerations (Updated)
 
@@ -212,19 +200,20 @@
 - ✓ All user inputs validated (length, character type, format)
 - ✓ CV text validated for length (max 50KB) and character safety
 - ✓ No arbitrary code execution possible
-- ✓ XSS prevention (Streamlit handles automatically)
+- Require escaped React text rendering, validated inputs and safe HTML handling.
+- Never render untrusted HTML unsanitised; retain XSS regression coverage.
 
 #### CV Privacy & Storage
 - ✓ CV data stored in session state only (not persisted)
-- ✓ No CV data sent to third-party services (only OpenRouter for LLM)
-- ✓ Session cleared on logout/expiry; CV completely deleted
+- Restrict CV transmission to explicitly configured backend model providers.
+- Clear in-memory interview/CV state on Restart or page disposal; no recovery store.
 - ✓ Users informed: "Your CV is used only for this session and is not stored"
 
 #### Prompt Injection Prevention
 - ✓ Keyword filter for common injection patterns
 - ✓ LLM classifier detects adversarial prompts
-- ✓ System prompt locks behavior (prevents "jailbreaking")
-- ✓ CV text sanitized before inclusion in prompts
+- Use layered validation and prompt constraints; no absolute jailbreak guarantee.
+- ✓ CV text sanitised before inclusion in prompts
 
 #### API Key Security
 - ✓ API key stored in environment variable (not in code)
@@ -232,12 +221,10 @@
 - ✓ All API calls server-side only
 
 #### Data Privacy
-- ✓ No PII collected (no names, emails, phone numbers)
-- ✓ Session data cleared on logout/browser close
+- Avoid collecting PII; pasted CVs can contain names, emails and phone numbers.
+- Interview state is ephemeral; the visitor cookie is quota identity, not recovery.
 - ✓ No persistent storage for MVP (future: encrypted DB)
 
-#### Rate Limiting (Future)
-- [ ] Rate limit API calls per user (prevent abuse)
-- [ ] Implement after scaling beyond MVP
-
----
+#### Rate Limiting
+- Preserve implemented ingress limits, signed visitor/global quotas and leases.
+- Production requires Redis; distributed execution evidence remains a release gate.

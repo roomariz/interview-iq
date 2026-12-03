@@ -1,10 +1,7 @@
 import json
-import pytest
 from unittest.mock import patch
 
 from interview_app_backend.services.evaluation_service import evaluate_submission
-from interview_app_frontend.utils.feedback_model import normalise_feedback_payload
-from interview_app_frontend.utils.feedback_view import build_behaviour_aware_trust, build_score_consistency
 
 
 QUESTION = "Describe a time you improved system performance under constraints."
@@ -74,11 +71,11 @@ class TestTrustConsistency:
             {"has_metrics": True, "metrics": [{"type": "latency"}], "has_structure": True, "has_reasoning": True, "has_tradeoffs": True, "has_alternatives": True, "confidence": {"metrics": 0.95, "structure": 0.9, "reasoning": 0.9, "tradeoffs": 0.85, "alternatives": 0.8}, "contradiction_flags": [], "anomaly_flags": [], "numeric_signals": ["400ms", "80ms"], "topic_match": True, "impact_strength": "strong"},
             payload
         )
-        view = normalise_feedback_payload(result)
-        trust = build_behaviour_aware_trust(view)
+        view = result
+        trust = view["trust"]
 
         assert result["validation_warning"]["trust_level"] == "high"
-        assert "high" in trust["summary"].lower() or "strong" in trust["summary"].lower() or "provisional" not in trust["summary"].lower()
+        assert trust["trust_level"] == "high"
 
     def test_low_trust_shows_reliability_warning(self):
         payload = _payload(
@@ -93,11 +90,11 @@ class TestTrustConsistency:
             {"has_metrics": False, "metrics": [], "has_structure": False, "has_reasoning": False, "has_tradeoffs": False, "has_alternatives": False, "confidence": {"metrics": 0.1, "structure": 0.2, "reasoning": 0.1, "tradeoffs": 0.1, "alternatives": 0.1}, "contradiction_flags": ["metrics_contradiction"], "anomaly_flags": [], "numeric_signals": [], "topic_match": True, "impact_strength": "weak"},
             payload
         )
-        view = normalise_feedback_payload(result)
-        trust = build_behaviour_aware_trust(view)
+        view = result
+        trust = view["trust"]
 
         assert result["validation_warning"]["trust_level"] == "low"
-        assert "low" in trust["decision"].lower() or "provisional" in trust["summary"].lower() or "caution" in trust["summary"].lower()
+        assert trust["trust_level"] == "low"
 
     def test_decision_confidence_aligns_with_failure_type(self):
         off_topic_payload = _payload(_scores(1, 1, 1, 5, 1))

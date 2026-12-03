@@ -158,7 +158,6 @@ def test_extraction_confidence_is_not_replaced_with_presence_constants():
 @pytest.mark.parametrize("confidence", [.2, .75])
 def test_supported_coaching_survives_complete_pipeline_at_low_confidence(live, monkeypatch, confidence):
     from interview_app_backend.services import evaluation_service as service
-    from interview_app_frontend.utils.feedback_model import normalise_feedback_payload
 
     scoring = supported_payload(live, confidence)
     scoring.pop("failure_type")
@@ -179,12 +178,12 @@ def test_supported_coaching_survives_complete_pipeline_at_low_confidence(live, m
     call = Mock(return_value=json.dumps(scoring))
     monkeypatch.setattr(service, "call_llm", call)
     result = service.evaluate_submission(live["question"], live["answer"])
-    view = normalise_feedback_payload(result)
+    view = result
     assert call.call_count == 1  # Already grounded feedback needs no repair.
     assert result["overall_decision"] == derive_overall_decision(live["scores"])
     assert result["score_confidence"] == confidence
     assert result["failure_type"] == "none"
-    assert view["strengths"] == scoring["feedback"]["strengths"]
-    assert view["improvements"] == scoring["feedback"]["improvements"]
-    assert view["key_issues"] == []
+    assert view["feedback"]["strengths"] == scoring["feedback"]["strengths"]
+    assert view["feedback"]["improvements"] == scoring["feedback"]["improvements"]
+    assert view["feedback"]["key_issues"] == []
     assert view["criteria"] and all("STAR" not in item for item in view["criteria"])

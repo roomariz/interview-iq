@@ -2,7 +2,6 @@ import json
 from unittest.mock import patch
 
 from interview_app_backend.services.evaluation_service import evaluate_submission
-from interview_app_frontend.utils.feedback_model import normalise_feedback_payload
 
 
 QUESTION = "Describe a time you improved system performance under constraints."
@@ -64,8 +63,8 @@ class TestNegativeHallucination:
             {"has_metrics": False, "has_structure": True, "has_reasoning": False, "has_tradeoffs": False, "has_alternatives": False, "confidence": {"metrics": 0.2, "structure": 0.5, "reasoning": 0.2, "tradeoffs": 0.1, "alternatives": 0.1}, "contradiction_flags": [], "anomaly_flags": [], "numeric_signals": [], "topic_match": True, "impact_strength": "weak"},
             payload
         )
-        view = normalise_feedback_payload(result)
-        all_feedback_text = " ".join(view.get("improvements", []) + view.get("key_issues", []) + view.get("strengths", [])).lower()
+        view = result
+        all_feedback_text = " ".join(view.get("feedback", {}).get("improvements", []) + view.get("feedback", {}).get("key_issues", []) + view.get("feedback", {}).get("strengths", [])).lower()
 
         assert "caching" not in all_feedback_text
         assert "cache" not in all_feedback_text
@@ -82,8 +81,8 @@ class TestNegativeHallucination:
             {"has_metrics": True, "metrics": [{"type": "latency"}], "has_structure": True, "has_reasoning": True, "has_tradeoffs": False, "has_alternatives": False, "confidence": {"metrics": 0.7, "structure": 0.6, "reasoning": 0.5, "tradeoffs": 0.2, "alternatives": 0.2}, "contradiction_flags": [], "anomaly_flags": [], "numeric_signals": [], "topic_match": True, "impact_strength": "moderate"},
             payload
         )
-        view = normalise_feedback_payload(result)
-        all_feedback_text = " ".join(view.get("improvements", []) + view.get("key_issues", []) + view.get("strengths", [])).lower()
+        view = result
+        all_feedback_text = " ".join(view.get("feedback", {}).get("improvements", []) + view.get("feedback", {}).get("key_issues", []) + view.get("feedback", {}).get("strengths", [])).lower()
 
         assert "denormalisation" not in all_feedback_text
         assert "denormalize" not in all_feedback_text
@@ -100,8 +99,8 @@ class TestNegativeHallucination:
             {"has_metrics": False, "has_structure": False, "has_reasoning": False, "has_tradeoffs": False, "has_alternatives": False, "confidence": {"metrics": 0.1, "structure": 0.2, "reasoning": 0.1, "tradeoffs": 0.1, "alternatives": 0.1}, "contradiction_flags": [], "anomaly_flags": [], "numeric_signals": [], "topic_match": True, "impact_strength": "weak"},
             payload
         )
-        view = normalise_feedback_payload(result)
-        all_feedback_text = " ".join(view.get("improvements", []) + view.get("key_issues", []) + view.get("strengths", [])).lower()
+        view = result
+        all_feedback_text = " ".join(view.get("feedback", {}).get("improvements", []) + view.get("feedback", {}).get("key_issues", []) + view.get("feedback", {}).get("strengths", [])).lower()
 
         assert "async" not in all_feedback_text
         assert "kafka" not in all_feedback_text
@@ -120,8 +119,8 @@ class TestNegativeHallucination:
             {"has_metrics": False, "has_structure": True, "has_reasoning": False, "has_tradeoffs": False, "has_alternatives": False, "confidence": {"metrics": 0.2, "structure": 0.5, "reasoning": 0.2, "tradeoffs": 0.1, "alternatives": 0.1}, "contradiction_flags": [], "anomaly_flags": [], "numeric_signals": [], "topic_match": True, "impact_strength": "weak"},
             payload
         )
-        view = normalise_feedback_payload(result)
-        all_feedback_text = " ".join(view.get("improvements", []) + view.get("key_issues", []) + view.get("strengths", [])).lower()
+        view = result
+        all_feedback_text = " ".join(view.get("feedback", {}).get("improvements", []) + view.get("feedback", {}).get("key_issues", []) + view.get("feedback", {}).get("strengths", [])).lower()
 
         assert "sharding" not in all_feedback_text
         assert "partition" not in all_feedback_text
@@ -143,8 +142,8 @@ class TestNegativeHallucination:
             {"has_metrics": True, "metrics": [{"type": "latency"}], "has_structure": True, "has_reasoning": True, "has_tradeoffs": False, "has_alternatives": False, "confidence": {"metrics": 0.8, "structure": 0.7, "reasoning": 0.6, "tradeoffs": 0.3, "alternatives": 0.2}, "contradiction_flags": [], "anomaly_flags": [], "numeric_signals": [], "topic_match": True, "impact_strength": "moderate"},
             payload
         )
-        view = normalise_feedback_payload(result)
-        all_feedback_text = " ".join(view.get("improvements", []) + view.get("key_issues", []) + view.get("strengths", [])).lower()
+        view = result
+        all_feedback_text = " ".join(view.get("feedback", {}).get("improvements", []) + view.get("feedback", {}).get("key_issues", []) + view.get("feedback", {}).get("strengths", [])).lower()
 
         assert "caching" in all_feedback_text or "cache" in all_feedback_text
 
@@ -160,8 +159,8 @@ class TestNegativeHallucination:
             {"has_metrics": False, "has_structure": False, "has_reasoning": False, "has_tradeoffs": False, "has_alternatives": False, "confidence": {"metrics": 0.1, "structure": 0.1, "reasoning": 0.1, "tradeoffs": 0.1, "alternatives": 0.1}, "contradiction_flags": [], "anomaly_flags": [], "numeric_signals": [], "topic_match": True, "impact_strength": "weak"},
             payload
         )
-        view = normalise_feedback_payload(result)
-        all_feedback_text = " ".join(view.get("improvements", []) + view.get("key_issues", []) + view.get("strengths", [])).lower()
+        view = result
+        all_feedback_text = " ".join(view.get("feedback", {}).get("improvements", []) + view.get("feedback", {}).get("key_issues", []) + view.get("feedback", {}).get("strengths", [])).lower()
 
         specific_technologies = ["postgres", "mysql", "mongodb", "redis", "elasticsearch", "kubernetes", "docker"]
         for tech in specific_technologies:

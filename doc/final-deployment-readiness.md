@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Final local deployment readiness — 17 November 2026
 
 Recommendation: ready for reviewed GitHub publication and a protected, mocked

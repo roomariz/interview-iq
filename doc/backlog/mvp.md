@@ -4,10 +4,10 @@
 
 ### 1. Core App Shell and Setup
 
-- [x] 🚨 frontend: Create the Streamlit app shell and navigation flow
+- [x] 🚨 frontend: Create the Next.js app shell and navigation flow
 - [x] 🚨 frontend: Build the welcome screen to match `doc/product_requirement/mock_ups/1-welcome screen.md`
 - [x] 🚨 frontend: Build the setup screen to match `doc/product_requirement/mock_ups/2-Set up screen 2.png`
-- [x] 🚨 frontend: Fix duplicate Streamlit button IDs in the app shell
+- [x] 🚨 frontend: Fix duplicate Streamlit button IDs in the retired app shell
 - [x] 🚨 frontend: Add role selection
 - [x] 🚨 frontend: Add difficulty selection
 - [x] 🚨 frontend: Add interviewer persona selection

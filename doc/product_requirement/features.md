@@ -7,7 +7,7 @@ Note: The features listed below represent the full phased product vision. Phase 
 #### 1. Welcome and Setup Flow
 - **Description:** Provides the entry screen, interview setup screen, and clear session start flow
 - **Value:** Simple onboarding and deterministic navigation
-- **Technical:** Streamlit layout and session state control
+- **Technical:** Next.js layout and session state control
 
 #### 2. Interview Simulation Engine
 - **Description:** Generates contextually relevant interview questions based on role, difficulty, persona, and response style

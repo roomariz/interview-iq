@@ -2,7 +2,6 @@ import unittest
 from unittest.mock import patch
 
 from interview_app_backend.llm.prompts.question_generation_prompt import build_question_generation_prompt
-from interview_app_backend.services.question_generation_job import VALID_TRANSITIONS, update_status
 from interview_app_backend.services.question_sequence import QUESTION_SEQUENCE
 from interview_app_backend.services.question_sequence import build_question_prompt_context
 from interview_app_backend.services.question_service import get_next_question_for_session
@@ -38,11 +37,6 @@ class TestQuestionControlLayer(unittest.TestCase):
         self.assertTrue(same_question_pattern(first, second))
         self.assertFalse(same_question_pattern(first, third))
 
-    def test_question_job_status_transitions_are_enforced(self):
-        self.assertEqual(VALID_TRANSITIONS["pending"], ["running"])
-        self.assertEqual(update_status("pending", "running"), "running")
-        with self.assertRaises(AssertionError):
-            update_status("running", "running")
 
     def test_prompt_includes_previous_questions_block(self):
         prompt = build_question_generation_prompt(

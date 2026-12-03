@@ -1,5 +1,4 @@
 import json
-import pytest
 from unittest.mock import patch
 
 from interview_app_backend.services.evaluation_service import evaluate_submission

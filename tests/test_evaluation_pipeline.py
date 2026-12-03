@@ -2,7 +2,6 @@ import pytest
 from unittest.mock import patch
 
 from interview_app_backend.services.evaluation_service import evaluate_submission
-from interview_app_frontend.utils.pipeline_view import build_pipeline_summary, build_reliability_card
 
 
 QUESTION = "Describe a time you improved system performance under constraints."
@@ -127,65 +126,12 @@ def test_follow_up_is_grounded_from_issue_context() -> None:
     assert "decid" in follow_up["question"] or "decision" in follow_up["question"]
 
 
-def test_pipeline_summary_is_user_facing() -> None:
-    summary = build_pipeline_summary(
-        {
-            "evaluation_summary": {"confidence_label": "Medium", "grounding_label": "Partial", "failure_type": "low_specificity", "reason": "The answer needs more concrete evidence and metrics."},
-            "evaluation_confidence": {"overall": 0.52, "grounding": 0.45, "relevance": 0.6, "completeness": 0.5},
-            "grounding_score": 0.45,
-            "failure_type": "low_specificity",
-        },
-        {"evaluation_summary": {}, "evaluation_confidence": {}},
-    )
-
-    assert summary["confidence_label"] == "Medium"
-    assert summary["grounding_label"] == "Partial"
-    assert summary["failure_type"] == "low_specificity"
-    assert "metrics" in summary["reason"].lower()
 
 
-def test_reliability_card_matches_user_copy() -> None:
-    card = build_reliability_card(
-        {
-            "evaluation_summary": {"confidence_label": "Low", "grounding_label": "Weak", "failure_type": "off_topic", "reason": "The answer does not sufficiently address the question, so the evaluation is limited."},
-            "failure_type": "off_topic",
-        },
-        {"evaluation_summary": {}, "evaluation_confidence": {}},
-    )
-
-    assert card["title"] == "Evaluation Reliability"
-    assert card["confidence"] == "Low"
-    assert card["grounding"] == "Weak"
-    assert card["assessment"] == "Off-topic answer"
-    assert "appropriate" in card["message"].lower()
 
 
-def test_reliability_card_reflects_low_backend_trust() -> None:
-    card = build_reliability_card(
-        {
-            "trust": {"trust_level": "low"},
-            "evaluation_summary": {"confidence_label": "Medium", "grounding_label": "Weak", "failure_type": "off_topic", "reason": "The answer does not directly address the question."},
-            "failure_type": "off_topic",
-        },
-        {"evaluation_summary": {}, "evaluation_confidence": {}},
-    )
-
-    assert card["confidence"] == "Low"
 
 
-def test_reliability_card_uses_pattern_based_interpretation() -> None:
-    card = build_reliability_card(
-        {
-            "evaluation_summary": {"confidence_label": "Medium", "grounding_label": "Strong", "failure_type": "low_specificity"},
-            "failure_type": "low_specificity",
-        },
-        {"evaluation_summary": {}, "evaluation_confidence": {}},
-    )
-
-    assert card["confidence"] == "Medium"
-    assert card["grounding"] == "Strong"
-    assert card["assessment"] == "Limited evidence"
-    assert "generally reliable" in card["message"].lower()
 
 
 def test_pipeline_reports_failure_without_fabricated_scores() -> None:

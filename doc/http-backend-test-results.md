@@ -1,3 +1,6 @@
+> Historical backend regression record; frontend details are superseded.
+> Current setup: [developer manual](developer-manual.md).
+
 # HTTP backend verification results
 
 ## Results

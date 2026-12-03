@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Backend readiness file inventory
 
 Existing staged HTTP backend separation changes were retained. These paths describe Backend readiness only.

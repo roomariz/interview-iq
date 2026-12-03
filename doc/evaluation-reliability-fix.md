@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Evaluation reliability investigation
 
 The later [confidence correction](evaluation-confidence-correction.md) supersedes

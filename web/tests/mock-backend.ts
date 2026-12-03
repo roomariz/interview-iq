@@ -2,8 +2,9 @@
 import { createServer } from "node:http";
 import { context, evaluation, question } from "./fixtures";
 import { validVisitor } from "../lib/visitor";
+import { browserLifecycle } from "./browser-lifecycle";
 const counts = new Map<string, number>();
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   res.setHeader("Content-Type", "application/json");
   const send = (status: number, data: unknown) => { res.writeHead(status); res.end(JSON.stringify(data)); };
   if (req.url === "/health") return send(200, { status: "ok" });
@@ -28,4 +29,6 @@ createServer(async (req, res) => {
   if (req.url === "/api/interview/evaluate") return send(200, evaluation(body.question, body.answer));
   if (req.url === "/api/interview/example-answer") return send(200, { text: "I would establish a baseline, isolate the bottleneck and define rollback criteria before testing a change." });
   return send(404, {});
-}).listen(8001, "127.0.0.1");
+});
+browserLifecycle(server);
+server.listen(8001, "127.0.0.1");

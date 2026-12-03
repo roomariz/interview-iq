@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Protected mocked question-progression verification results
 
 18 November 2026. **Stopped: verification is incomplete; no Streamlit release.**

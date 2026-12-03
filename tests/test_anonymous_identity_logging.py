@@ -35,17 +35,6 @@ def test_token_expiry_future_and_tampering(monkeypatch):
             validate(token, KEY)
 
 
-def test_session_identity_stable_and_separate(monkeypatch):
-    from interview_app_frontend.services.visitor import session_token
-    import streamlit as st
-    first, second = {}, {}
-    monkeypatch.setattr(st, "session_state", first)
-    a = session_token(KEY)
-    assert a == session_token(KEY)
-    monkeypatch.setattr(st, "session_state", second)
-    assert session_token(KEY) != a
-    monkeypatch.setattr(st, "session_state", first)
-    assert session_token(KEY) == a
 
 
 def test_logs_keep_status_duration_without_sensitive_data():

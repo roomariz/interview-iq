@@ -20,8 +20,6 @@ venv/
 115.md
 .codex/
 .vercel/
-.streamlit/*
-!.streamlit/config.toml
 .vscode/
 .gstack/
 .gstack/

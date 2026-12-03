@@ -20,7 +20,7 @@ def build(output=OUTPUT, revision="HEAD"):
         raise RuntimeError("Refusing to overwrite an existing artefact")
     sources = [name for name in git("ls-tree", "-r", "--name-only", revision).decode().splitlines()
                if name.startswith(("api/", "config/", "interview_app_backend/", "shared/"))
-               or name in ("pyproject.toml", "vercel.json", ".vercelignore")]
+               or name in ("pyproject.toml", "vercel.json", ".vercelignore", ".python-version")]
     for name in sources:
         target = output / name
         target.parent.mkdir(parents=True, exist_ok=True)

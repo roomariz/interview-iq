@@ -12,8 +12,6 @@ from interview_app_backend.services.feedback_integrity import clean_feedback, ex
 from interview_app_backend.services.feedback_support import validate_feedback_support
 from interview_app_backend.services.question_validation import validate_generated_items
 from interview_app_backend.services.question_followup import question_bound_followup
-from interview_app_frontend.utils.feedback_model import normalise_feedback_payload
-from interview_app_frontend.utils.feedback_view import build_follow_up, build_key_takeaway, build_behaviour_aware_trust
 from tests.question_contract_fixtures import valid_bundle
 
 
@@ -24,9 +22,9 @@ def live():
 
 def test_empty_feedback_never_injects_demo_advice(live):
     live.update(feedback={"summary": live["summary"], "strengths": [], "key_issues": [], "improvements": []})
-    view = normalise_feedback_payload(live)
-    assert view["strengths"] == view["key_issues"] == view["improvements"] == []
-    assert view["example_answer"] == ""
+    view = clean_feedback(live)
+    assert view["feedback"]["strengths"] == view["feedback"]["key_issues"] == view["feedback"]["improvements"] == []
+    assert example_text(view.get("example_answer")) == ""
     assert view["trust"]["score_confidence"] == 0.0
     assert view["summary"] == live["summary"]
 
@@ -49,6 +47,30 @@ def test_final_confidence_cannot_increase_to_resolve_conflict(live):
     assert not result["memory_storage_allowed"]
     assert result["future_session_memory"] == []
     assert "key_takeaway" not in result
+
+
+@pytest.mark.parametrize("value", [None, "invalid", -1, 2])
+def test_final_confidence_aliases_are_canonical_without_changing_performance(live, value):
+    live["trust"] = {"score_confidence": value, "trust_level": "invalid"}
+    live["validation_warning"] = {"score_confidence": .3, "trust_level": "high"}
+    live["overall_decision_detail"] = {"score_confidence": .9, "value": "pass"}
+    live["evaluation_summary"] = {"confidence_label": "High", "decision": "pass"}
+    scores = copy.deepcopy(live["scores"])
+    result = finalise_evaluation(live)
+    assert result["scores"] == scores
+    assert result["score_confidence"] == (0 if value == -1 else .3)
+    for section in ("trust", "validation_warning", "overall_decision_detail"):
+        assert result[section]["score_confidence"] == result["score_confidence"]
+        assert result[section]["trust_level"] == "low"
+    assert result["evaluation_summary"]["confidence_label"] == "Low"
+    assert result["evaluation_summary"]["decision"] == result["overall_decision"]
+    assert result["overall_decision_detail"]["value"] == result["overall_decision"]
+    assert result["evaluation_confidence"]["overall"] <= result["score_confidence"]
+    if value is None:
+        missing = finalise_evaluation({**copy.deepcopy(live), "trust": {}, "validation_warning": {}})
+        assert missing["score_confidence"] == 0
+        assert missing["trust"]["trust_level"] == "low"
+        assert missing["evaluation_summary"]["confidence_label"] == "Low"
 
 
 @pytest.mark.parametrize("value", [{}, [], "{}", "[]", "null", '{"answer": ""}', None, "```json\n{}\n```"])
@@ -93,8 +115,8 @@ def test_missing_or_malformed_support_withholds_claims(support):
 def test_followup_does_not_infer_repeat_gap_from_memory(live):
     live["follow_up"] = question_bound_followup(live["question"], live["answer"],
                                                {"question_type": "scenario_troubleshooting"})
-    view = normalise_feedback_payload(live)
-    followup = build_follow_up(view)
+    view = live
+    followup = view["follow_up"]
     assert live["question"] not in followup["question"]
     assert "rollback" in followup["question"]
     assert "same gap" not in followup["question"]
@@ -104,9 +126,9 @@ def test_followup_does_not_infer_repeat_gap_from_memory(live):
 def test_memory_requires_validation_and_trust(live):
     assert not memory_is_allowed(live)
     result = finalise_evaluation(live)
-    view = normalise_feedback_payload(result)
-    assert "not relevant" not in build_key_takeaway(view)
-    assert "no established weakness" in build_key_takeaway(view)
+    view = result
+    assert "not relevant" not in view["summary"]
+    assert view["failure_scope"] == "evaluation_reliability"
     result.update(memory_storage_allowed=True, feedback_validation={"status": "checked"})
     result["trust"].update(trust_level="medium", score_confidence=.6)
     result["validation_warning"]["severity"] = "info"
@@ -116,11 +138,8 @@ def test_memory_requires_validation_and_trust(live):
 def test_off_topic_trust_distinguishes_verdict_from_scoring(live):
     live.update(failure_type="off_topic", topic_match=False, relevance_gate_applied=True)
     result = finalise_evaluation(live)
-    view = normalise_feedback_payload(result)
-    trust = build_behaviour_aware_trust(view)
     assert result["trust"]["score_confidence"] == 0
     assert result["trust"]["decision_confidence"] == "high"
-    assert "Decision confidence: high" in trust["summary"]
     assert not result["memory_storage_allowed"]
 
 
@@ -145,7 +164,7 @@ def test_performance_and_technology_restrictions_still_apply():
         validate_generated_items(bundle["questions"], count=5, role="Backend Engineer", cv_context="", jd_context="")
 
 
-def test_live_fixture_through_scoring_pipeline_and_ui(live, monkeypatch):
+def test_fixture_through_scoring_pipeline(live, monkeypatch):
     from interview_app_backend.services import evaluation_service as service
 
     monkeypatch.setattr(service, "_get_evaluation_client", lambda: object())
@@ -160,14 +179,14 @@ def test_live_fixture_through_scoring_pipeline_and_ui(live, monkeypatch):
     })
     monkeypatch.setattr(service, "call_llm", lambda *args, **kwargs: json.dumps(live))
     result = service.evaluate_submission(live["question"], live["answer"])
-    view = normalise_feedback_payload(result)
+    view = result
     assert result["scores"]["specificity"] == live["scores"]["specificity"]
     assert result["overall_decision"] == live["overall_decision"]
     assert result["failure_type"] != "low_specificity"
     assert result["failure_scope"] == "evaluation_reliability"
-    assert result["feedback"]["strengths"] == view["strengths"] == []
-    assert not view["key_issues"] and not view["improvements"]
+    assert result["feedback"]["strengths"] == view["feedback"]["strengths"] == []
+    assert not view["feedback"]["key_issues"] and not view["feedback"]["improvements"]
     assert result["evaluation"]["scores"] == result["scores"]
     assert not result["memory_storage_allowed"]
-    assert "rollback" in build_follow_up(view)["question"]
-    assert view["example_answer"] == ""
+    assert "rollback" in view["follow_up"]["question"]
+    assert example_text(view.get("example_answer")) == ""

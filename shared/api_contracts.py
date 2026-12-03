@@ -1,4 +1,4 @@
-"""HTTP contracts shared without importing providers or Streamlit."""
+"""HTTP contracts shared without importing provider implementations."""
 
 from typing import Annotated, Any, Literal
 

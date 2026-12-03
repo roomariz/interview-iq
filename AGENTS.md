@@ -72,7 +72,6 @@ PRD → Architecture → Features → Mockups
 ### ROOT FILES
 | File | Purpose |
 |------|---------|
-| `115.md` | Sprint project requirements & task description |
 | `AGENTS.md` | This file - rules for AI agents |
 | `.gitignore` | Git ignore patterns |
 
@@ -111,22 +110,22 @@ PRD → Architecture → Features → Mockups
 | `architecture_&_flow_diagram/Gap_Analysis_&_Targeted_Questioning.png` | Gap analysis |
 | `architecture_&_flow_diagram/Question_Generation_with_Distribution.png` | Question generation |
 
-### CODE FILES (To Be Created)
-| File | Purpose | Priority |
-|------|---------|----------|
-| `app.py` | Main Streamlit application | REQUIRED |
-| `requirements.txt` | Python dependencies | REQUIRED |
-| `.env` | Environment variables | REQUIRED |
-| `.env.example` | Env template | REQUIRED |
-| `prompts.py` | System prompts library | RECOMMENDED |
-| `config.py` | Model settings | RECOMMENDED |
-| `utils/api_client.py` | OpenRouter API wrapper | RECOMMENDED |
-| `utils/security.py` | Input validation | RECOMMENDED |
-| `utils/session_manager.py` | Session state | OPTIONAL |
-| `utils/evaluator.py` | Scoring + parsing | OPTIONAL |
-| `utils/report_generator.py` | PDF/JSON logic | OPTIONAL |
-| `utils/error_handler.py` | Centralised error handling | OPTIONAL |
-| `tests/test_app.py` | Unit tests | OPTIONAL |
+### APPLICATION AND VERIFICATION FILES
+
+| Path | Purpose |
+|------|---------|
+| `web/app/` | Next.js pages and authenticated server proxy routes |
+| `web/components/` | Interview screens and presentation |
+| `web/lib/` | Contracts, request lifecycle and ephemeral session state |
+| `api/index.py` | FastAPI application and health endpoint |
+| `api/` | Authentication, quotas, admission, errors and interview routes |
+| `interview_app_backend/` | Provider integration, generation and evaluation |
+| `shared/` | HTTP contracts, scoring and identity validation |
+| `config/` | Model/provider settings and prompts |
+| `requirements-backend.txt` | Backend runtime pins, mirrored in pyproject.toml |
+| `requirements-dev.txt` | Python test and lint tools |
+| `tests/` | Backend regression and security tests |
+| `web/tests/` and `web/e2e/` | Frontend unit, contract and browser tests |
 
 --------------------------------------------------------------------
 
@@ -140,7 +139,7 @@ PRD → Architecture → Features → Mockups
 - Agents should reference this before taking action on similar tasks
 - **Entries must be concise and factual**
 
-### Current Log:
+### Current Log (historical decisions; not current runtime instructions):
 
 | Date | Category | Decision/Rule | Reason |
 |------|----------|---------------|--------|
@@ -159,76 +158,48 @@ PRD → Architecture → Features → Mockups
 | 2026-11-16 | architecture | User selected direct xAI API for Grok; preserve Ollama/OpenRouter configurations and do not deploy | Explicit provider preference |
 | 2026-11-16 | architecture | User switched to direct Google Gemini with a free-tier eligible model; retain other providers and no automatic paid fallback | Explicit provider preference |
 | 2026-11-16 | architecture | Question requests must agree on exact count and schema; never return invalid fallback output or access Streamlit state from workers | User-defined validation constraints |
-
 | 2026-11-16 | architecture | Assess relevance against the actual question substance; hypothetical technical answers need no STAR or historical metrics; preserve providers/frontend, no deployment | User relevance-fix constraints |
-
 | 2026-11-16 | architecture | Ground feedback in current inputs, reconcile confidence aliases, withhold uncertain memory; retain screens/providers and stop after local tests | User evaluation reliability task |
-
 | 2026-11-16 | architecture | Keep score-based performance verdict separate from evaluator uncertainty; trace risk reasons, preserve supported coaching and use concise decision probes | User confidence and feedback correction |
-
 | 2026-11-16 | UX | Use InterviewIQ as the displayed app name, browser title and setup left-panel brand; align the text left beside the logo | User branding correction |
 | 2026-11-16 | architecture | Phase 2 HTTP separation: keep Streamlit session ownership, screens, scoring and providers; authenticate API requests, mock live providers in tests, no database or deployment | User Phase 2 scope |
-
 | 2026-11-16 | architecture | Phase 3A: aggregate deadlines, distributed quotas and backend-only Vercel preparation; preserve scoring/frontend/providers, mock LLMs, no deployment | User production-readiness scope |
-
 | 2026-11-16 | architecture | Phase 3B uses the intentionally public roomariz/interview-iq repo; preserve visibility/features, require verified real free Upstash before Preview, stop for manual setup, no Production release | Explicit user clarification |
-
 | 2026-11-16 | architecture | Prepare reviewed Phase 3A/3B local commit on codex/phase3b-preview; Frankfurt Redis/Vercel region; no push, cloud mutation, paid service or live LLM calls before approval | User Git publication scope |
-
 | 2026-11-17 | security | Remediate dependency advisories on feat/streamlit-vercel-backend; preserve app/contracts/providers/config, compare against 12 baseline failures, no push/main merge/deployment/live inference | User security-review scope |
-
 | 2026-11-17 | security | Resolve baseline tests and assess Redis, anonymous quotas and readiness; commit locally only, no push, deployment or live LLM calls; quota redesign requires approval | User final-verification scope |
-
 | 2026-11-17 | architecture | Protected mocked Preview owner is roomas-projects (Hobby), confirmed from the user-supplied dashboard; never use astraut-solutions-projects; authorise connector access before creation/deployment; retain no-live-inference/free-tier restrictions | User deployment-owner correction |
-
 | 2026-11-17 | architecture | Preview-first investigation is read-only: no deployment or cloud configuration changes; preserve personal Hobby owner, mock artifact and Preview secrets; report supported options and stop for approval | User investigation-only scope |
-
 | 2026-11-17 | security | User permits one inert protected bootstrap record in the existing personal project after protection verification; keep InterviewIQ mock app Preview-only, no live inference/paid services, preserve Preview secrets | Conditional protected-bootstrap approval |
-
 | 2026-11-17 | security | Phase 4A local only: signed anonymous quotas 10/minute and 100/day; global 30/minute and 1,000/day; distributed leases and private logging; mocked providers, no push/deploy/Production changes | User implementation scope and approved pilot limits |
-
 | 2026-11-17 | security | Phase 4B preparation: review and commit Phase 4A locally; preserve protected personal Hobby Preview and inert Production bootstrap; present exact mocked update for approval before any push/deploy; no live inference or paid services | User preparation and approval boundary |
-
 | 2026-11-17 | security | Phase 4B approved: publish only reviewed commits 53e5428/69e7d0c on the feature branch; add five Preview-only variables and deploy the exact permanent mock artifact to roomas-projects/interviewiq-api-preview; retain protection/bootstrap/quotas, no main/Production/live inference/paid changes | Explicit protected mocked deployment approval |
-
 | 2026-11-18 | security | Phase 5 prioritises verified OpenRouter free Gemma, alternatively verified Gemini Free tier; zero paid inference/cash/credit purchase, no paid or Ollama fallback; separate approval before deployment/inference; if no suitable free model, skip to mocked Phase 6 | User revised Phase 5 constraints |
-
 | 2026-11-18 | security | Phase 5 execution approved: OpenRouter google/gemma-4-31b-it:free only; one protected isolated Preview, three workflows, 12 total attempts including retries/concurrency, zero paid inference/cash; question first then evaluation; preserve mock Preview/bootstrap/quotas, stop after results | Explicit bounded free-model approval |
-
 | 2026-11-18 | security | Correct Phase 5 Redis URL equivalence locally; preserve exact HTTPS endpoint/authentication and budgets; full suite/audits/scans and configured PING preflight; commit on feat/streamlit-vercel-backend only; replacement Preview requires approval, no push/deploy/inference | User guard-correction scope |
-
 | 2026-11-18 | architecture | Use descriptive feature/workflow names for code, tests and documentation instead of numbered phase labels; retain historical deployment IDs and artifact provenance | User naming correction |
-
 | 2026-11-18 | security | Approved one protected free-model replacement from cef29b8 and feature-branch push only; exact Gemma free model, three workflows/12 attempts, zero spend; stop on free-route failure and leave the next verification step for separate approval | User replacement-execution approval |
-
 | 2026-11-18 | security | Prepare Community Cloud demonstration against the existing protected mocked Preview only; no live inference/provider changes, deployment, Production changes or paid services; require approval after the proposal | User Streamlit deployment preparation scope |
-
 | 2026-11-18 | security | Investigate and fix question progression locally on feat/streamlit-vercel-backend; preserve adaptation/security, commit separately, prepare one mocked replacement for approval; no push/deploy/main merge/live inference/paid services | User Phase 6A scope |
-
 | 2026-11-18 | security | Approved one exact a222d76 mocked Preview on roomas-projects; feature push only, 30 HTTP/15 admitted caps, no live inference or spend; user approved shared three-question prefix for five-question continuation; stop after bounded results, no Streamlit release | Explicit replacement approval and clarification |
-
 | 2026-11-18 | security | Mock replacement stopped at 28 data-plane attempts/14 admissions: one Redis lease remained after timeout probes; five-question UI incomplete after harness interruption; no further remote action or Streamlit release | Bounded verification stop and unresolved control gate |
-
 | 2026-11-18 | security | Investigate leases without assuming a defect; isolated local Redis lifecycle and full mocked workflow verification, smallest proven fix only; no scoring/model changes, push, deployment, main merge, paid resources or live providers; propose hosted checks for separate approval | User lease investigation and workflow verification scope |
-
 | 2026-11-18 | security | Approved one isolated protected mocked workflow recovery Preview on roomas-projects; reviewed corrections commit and feature push only; maximum 14 admissions/26 verification HTTP attempts, zero spend/live inference; preserve old deployments/bootstrap/main and stop after report, no Streamlit release | Explicit hosted recovery execution approval |
-
 | 2026-11-18 | security | Prepare Community Cloud frontend against verified dpl_3XLLkftWMZQx7U8bJwjXJG6NraRt/e247aba; private server secrets, demo-labelled UI/downloads, preserve quotas and leases; local tests/audits/scans and approval proposal only, no deploy/push/main/Production/live inference/paid infrastructure | User Community Cloud preparation scope |
-
 | 2026-11-19 | security | Community Cloud execution approved only for reviewed 17-file candidate; private access before secrets, 12 admissions/16 HTTP attempts maximum, one mocked five-question workflow, zero spend/live inference; preserve main and all Vercel resources, stop after verification | User deployment approval |
-
 | 2026-11-19 | security | Correct nested Streamlit imports locally, verify clean frontend-only startup without secrets and mocked workflows, commit separately on feature branch; no push/rebuild, credential installation, privacy changes, Vercel changes, live inference or paid services | User startup-correction scope |
-
 | 2026-11-19 | security | Correct score presentation and recap locally; inspect hosted browser read-only, report header/WebSocket gaps, run mocked regressions/audits/scans and propose frontend update only; no push/deploy/main/Vercel/secrets/live inference/paid services | User final UI verification scope |
-
 | 2026-11-19 | security | Publish exact reviewed nine-file summary correction on feature branch; preserve devcontainer/main/secrets/Vercel; mocked workflow and sanitised browser inspection only; stop on divergence or exposure | User private deployment verification scope |
-
 | 2026-11-19 | security | Explicitly approved one reboot of the existing private Streamlit app to load published 12db45a; preserve secrets, access settings and Vercel resources | User reboot approval |
-
 | 2026-11-23 | architecture | Convert the Streamlit frontend to Next.js for Vercel and prepare a deployment proposal; retain the Python API, keep work local and require separate deployment approval | User migration scope |
 | 2026-11-30 | UX | Numbered variants of the same mock question are semantic duplicates; progression tests do not establish question diversity or real backend integration | User correction during manual verification |
 | 2026-11-30 | architecture | Generate one adaptive question per request while retaining the session length; fix Uvicorn privacy-formatting errors locally with mocked verification, no deployment or live provider calls | User correction and traceback fix |
 | 2026-11-30 | security | Stage and commit the reviewed frontend migration and local backend corrections on the current feature branch; no push or deployment | User Git commit request |
+| 2026-11-30 | architecture | Next.js in `web/` is the sole frontend and FastAPI the sole backend; remove the retired UI and verify locally; preserve security and contracts; no live inference, deployment or credential changes | Explicit cleanup scope |
+| 2026-12-03 | security | Acceptance audit: preserve evidence and assertions; no restructuring, new features, live providers, deployment, credentials, commit or push; do not retry confirmed environmental blocks | User acceptance scope |
+| 2026-12-03 | security | Acceptance closure supersedes the disconnected checkpoint; close real proxy/FastAPI and scenario gaps locally, retain fresh-install/Redis gates and separate readiness decisions | User final closure scope |
+| 2026-12-03 | security | Final recovery is narrow: verify saved confidence assertions, preserve each result immediately, reuse completed frontend checks and distinguish local Phase 1 acceptance from external release gates | User recovery constraint |
+| 2026-12-03 | architecture | Final pre-commit correction preserves original product/design specifications and historical provenance; documentation checks only, reuse accepted Phase 1 evidence; no code, tests, commit, push, deployment or Phase 2 | User documentation correction scope |
 **Note:** MUST log any user correction or constraint in the table above.
 Categories: `architecture`, `security`, `UX`, `performance`
 
@@ -240,10 +211,11 @@ For detailed commands and testing, refer to `/agents/project_rules.md`.
 
 ```bash
 # Install deps
-pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 
 # Run app
-streamlit run app.py
+python -m uvicorn api.index:app --reload
+# Frontend (second terminal): cd web && npm run dev
 
 # Set API key
 export OPENROUTER_API_KEY="your-key"

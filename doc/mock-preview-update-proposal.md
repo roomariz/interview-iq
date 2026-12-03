@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Protected mock Preview update proposal
 
 17 November 2026. Preparation only; no push, deployment or cloud mutation performed.

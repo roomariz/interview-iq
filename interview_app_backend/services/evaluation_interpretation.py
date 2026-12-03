@@ -151,13 +151,6 @@ def build_validation_warning(evaluation: Mapping[str, Any], evaluation_context: 
             "non_impact": ["non_impact_numbers"] if "non_impact_numbers" in anomaly_flags else [],
         },
     }
-    trust_block = {
-        "trust_level": trust_level,
-        "trust_definition": TRUST_LEVEL_DEFINITIONS[trust_level],
-        "score_confidence": score_confidence,
-        "impact_strength": impact_strength,
-        "anomaly_influence": anomaly_influence,
-    }
     reasoning_block = {
         "reasoning_depth": reasoning_depth,
         "reasoning_depth_definition": REASONING_DEPTH_DEFINITIONS[reasoning_depth],

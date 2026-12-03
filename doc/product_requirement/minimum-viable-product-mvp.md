@@ -24,7 +24,7 @@ The MVP is the smallest complete interview practice experience. It covers the ba
 | Follow-up/new-question decision | ✓ | Core session flow |
 | Session summary | ✓ | End-of-session overview |
 | Basic report download | ✓ | Session export in the MVP |
-| Streamlit UI | ✓ | MVP delivery framework |
+| Next.js UI | ✓ | MVP delivery framework |
 | OpenRouter integration | ✓ | LLM backend integration |
 
 ### Phase 2 Personalisation

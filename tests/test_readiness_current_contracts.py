@@ -6,14 +6,11 @@ from unittest.mock import Mock
 
 import httpx
 from openai import RateLimitError
-import streamlit as st
 
 from interview_app_backend.llm import client as llm
 from interview_app_backend.services import evaluation_service as evaluation
 from interview_app_backend.services.feedback_integrity import clean_feedback
 from interview_app_backend.services.feedback_support import validate_feedback_support
-from interview_app_frontend.state.session_feedback import _apply_answer_feedback
-from interview_app_frontend.state.session_manager import ensure_session_state
 from tests.test_ollama_workflows import ANSWER, QUESTION, SCORE_PAYLOAD
 
 
@@ -82,24 +79,3 @@ def test_caching_strength_is_kept_with_current_input_quotes_and_withheld_without
     assert supported["feedback"]["strengths"] == [claim]
     assert withheld["feedback"]["strengths"] == []
     assert any(i["code"] == "missing_claim_support" for i in withheld["feedback_validation"]["issues"])
-
-
-def test_real_session_defaults_and_trust_gate_control_memory():
-    feedback = {"question": QUESTION, "answer": ANSWER, "scores": SCORE_PAYLOAD["scores"],
-                "feedback": {"summary": "Concrete action", "strengths": ["Concrete action"],
-                             "key_issues": [], "improvements": []},
-                "memory_storage_allowed": True, "topic_match": True,
-                "trust": {"trust_level": "high", "score_confidence": .9},
-                "feedback_validation": {"status": "checked"}}
-    st.session_state.clear()
-    try:
-        ensure_session_state()
-        _apply_answer_feedback(st.session_state, QUESTION, ANSWER, feedback)
-        assert len(st.session_state.future_session_memory) == 1
-        assert st.session_state.answers[0]["answer"] == ANSWER
-        st.session_state.future_session_memory = []
-        feedback["trust"] = {}
-        _apply_answer_feedback(st.session_state, QUESTION, ANSWER, feedback)
-        assert st.session_state.future_session_memory == []
-    finally:
-        st.session_state.clear()

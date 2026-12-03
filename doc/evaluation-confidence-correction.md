@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](developer-manual.md).
+
 # Evaluation confidence and coaching correction
 
 16 November 2026. Local implementation and tests only; no deployment or live

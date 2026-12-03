@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](../../developer-manual.md).
+
 **Interview-practice app**
 This is a Streamlit interview-practice app with a layered frontend/backend design, OpenRouter-based model routing, evidence-first evaluation, and a fairly strong guardrail stack. The live question-generation path is mostly structured zero-shot prompting with hard constraints, not an explicit few-shot or chain-of-thought setup.
 

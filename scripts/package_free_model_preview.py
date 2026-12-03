@@ -19,7 +19,7 @@ def build():
         raise RuntimeError("Use the existing manifest; do not overwrite an artifact")
     sources = [name for name in git("ls-files").decode().splitlines()
                if name.startswith(("api/", "config/", "interview_app_backend/", "shared/"))
-               or name in ("pyproject.toml", "vercel.json", ".vercelignore")]
+               or name in ("pyproject.toml", "vercel.json", ".vercelignore", ".python-version")]
     for name in sources:
         target = OUTPUT / name
         target.parent.mkdir(parents=True, exist_ok=True)

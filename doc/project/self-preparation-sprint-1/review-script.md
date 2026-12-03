@@ -1,3 +1,7 @@
+> Historical record: this describes an earlier implementation and its measured results.
+> Retired frontend paths and commands are provenance, not current instructions.
+> Current setup: [developer manual](../../developer-manual.md).
+
 # Review Script
 
 Use this as a one-page speaking script in a project review.

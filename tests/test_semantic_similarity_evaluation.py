@@ -1,16 +1,12 @@
 import unittest
 from unittest.mock import patch
 
-import streamlit as st
 
 from interview_app_backend.llm.prompts.interview import build_reference_answer_prompt, build_semantic_similarity_prompt
 from interview_app_backend.services.evaluation_service import evaluate_answer, evaluate_submission
-from interview_app_frontend.state.session_manager import submit_answer
 
 
 class TestSemanticSimilarityEvaluation(unittest.TestCase):
-    def setUp(self) -> None:
-        st.session_state.clear()
 
     def test_prompt_builders_include_comparison_context(self) -> None:
         reference_prompt = build_reference_answer_prompt("Explain a caching strategy.")
@@ -193,28 +189,6 @@ class TestSemanticSimilarityEvaluation(unittest.TestCase):
         self.assertTrue(any("normalised" in message.lower() for message in captured.output))
         mock_client.assert_called_once()
 
-    def test_submit_answer_stores_reference_answer_and_similarity_score(self) -> None:
-        st.session_state.answer = "This answer explains the challenge, approach, and measurable result clearly."
-        st.session_state.answers = []
-        st.session_state.answer_submit_error = ""
-        st.session_state.current_question = "Describe a time you improved system performance under constraints."
-
-        with patch(
-            "interview_app_frontend.state.session_manager.evaluate_submission",
-            return_value={
-                "question": st.session_state.current_question,
-                "answer": st.session_state.answer.strip(),
-                "reference_answer": "Model answer.",
-                "semantic_similarity_score": 0.91,
-                "scores": dict.fromkeys(("relevance", "structure", "specificity", "communication", "problem_solving_approach"), 7),
-            },
-        ):
-            submit_answer()
-
-        self.assertEqual(st.session_state.reference_answer, "Model answer.")
-        self.assertEqual(st.session_state.semantic_similarity_score, 0.91)
-        self.assertEqual(st.session_state.feedback["reference_answer"], "Model answer.")
-        self.assertEqual(st.session_state.feedback["semantic_similarity_score"], 0.91)
 
     def test_evaluate_submission_combines_generated_fields(self) -> None:
         with patch("interview_app_backend.services.evaluation_pipeline.is_free_model", return_value=False), patch(
