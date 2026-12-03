@@ -6,6 +6,15 @@ Node.js is pinned to 24.x. The browser calls the same-origin Next.js server
 proxy, which alone holds backend authentication and visitor-signing secrets.
 The backend owns validation, provider calls, scoring, quotas and Redis leases.
 
+For deployment, use [the monorepo workflow](vercel-frontend.md). The existing
+frontend project was verified to have the wrong hosted root/framework; correct
+it only through the reviewed script plan and separate remote-change approval.
+`scripts/deploy-vercel.ps1 -DryRun -Offline` performs local preflight; online
+dry-run uses only GET requests. Apply requires a reviewed hash, clean committed
+source and protected original inputs. Separate staged project links prevent the
+root backend configuration from entering the frontend build. No shared provider
+credentials or model environment variables are required for hosted personal keys.
+
 ## Code ownership
 
 - `web/components/`: screens and presentation.

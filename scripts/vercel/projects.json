@@ -1,0 +1,15 @@
+{
+  "teamId": "team_zoD1onU2GTJgvvZfKmwLnP0d",
+  "scope": "roomas-projects",
+  "namespace": "interviewiq-personal-preview",
+  "backend": {
+    "id": "prj_LDjKlRlspxCknyIFlBlXCekgmGnc",
+    "name": "interviewiq-api",
+    "settings": { "rootDirectory": null, "framework": "fastapi", "buildCommand": null, "installCommand": null, "outputDirectory": null }
+  },
+  "frontend": {
+    "id": "prj_dqIeatR9h5QgnM2qxNdQn1aE2GU5",
+    "name": "interviewiq",
+    "settings": { "rootDirectory": "web", "framework": "nextjs", "nodeVersion": "24.x", "buildCommand": "npm run build", "installCommand": "npm ci", "outputDirectory": null }
+  }
+}

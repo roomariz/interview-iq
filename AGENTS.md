@@ -203,6 +203,7 @@ PRD → Architecture → Features → Mockups
 | 2026-12-03 | UX | Supersedes automatic Google fallback: add UI selection of existing providers and associated models with user-supplied session-only API keys; no new provider/model integrations, live calls, deployment or stored keys | User provider-selection correction |
 | 2026-12-03 | UX | Hide mock demonstration banner/badge and report notices for real-provider sessions; retain disclosure for mocked responses using backend-owned mode metadata | User live-session labelling correction |
 | 2026-12-03 | security | Prepare Vercel personal-key support locally with trusted HTTPS backend pinning and explicit opt-in; preserve authentication, Redis quotas/leases, restricted artefacts and key privacy; no deploy/push/commit/live calls/paid resources | User deployment-preparation scope |
+| 2026-12-03 | security | Audit existing interviewiq/interviewiq-api read-only and automate separately approved Preview fixes; preserve Production and interviewiq-api-preview, write-only secrets, Redis and session privacy; no remote mutations, inference, commit/push or paid resources during preparation | User monorepo automation scope |
 **Note:** MUST log any user correction or constraint in the table above.
 Categories: `architecture`, `security`, `UX`, `performance`
 

@@ -58,3 +58,100 @@ a mocked hosted workflow remain unverified. Provider availability, real key
 acceptance, latency and inference quality require separate live-call approval.
 Existing mock/free-model artefacts and the inert Production bootstrap must stay
 intact. No Production release is authorised.
+
+## Monorepo automation follow-up — 3 December 2026
+
+Baseline: clean working tree at `411763f`; previous application results above are
+retained. Read-only hosted inspection used cached Vercel CLI 66.5.0 through Node
+after connector team access failed (403; recovery returned 404). Initial sandbox
+DNS access failed; approved read-only network execution succeeded. No remote
+mutation or secret-value retrieval occurred. Metadata snapshots are retained in
+ignored `.verification-local/monorepo-*-readonly.json`.
+
+| Command/check | Exit | Finding |
+|---|---|---|
+| `git status --short`, `git log -5 --oneline` | 0 | Clean; previous preparation committed |
+| `vercel --version` | 0 | Cached CLI 66.5.0 available; absent from PATH |
+| `vercel api /v9/projects/{name} --method GET` for both projects | 0 | Frontend root null, FastAPI, Node 26; backend root null/FastAPI |
+| `vercel api /v10/projects/{id}/env --method GET` (metadata only) | 0 | Frontend has only Preview BACKEND_API_URL; backend has 17 Preview records; no Production records |
+| `vercel api /v13/deployments/{id} --method GET` for three existing deployments | 0 | Frontend Production/Preview both Python; all inspected deployments fra1 |
+| `vercel api /v2/teams/{id} --method GET` | 0 | Correct personal team, Hobby |
+| GET `/`, `/api/health`, `/api/interview/providers` on both supplied Production domains | 0 | 404 JSON, 200 health, sanitised 503 respectively |
+| GET `/openapi.json` on both supplied Production domains | 0 | Both schemas publicly reachable (200); no credentials or user data retrieved |
+
+Confirmed cause: frontend project selected the repository root and FastAPI, so
+the root backend configuration was deployed instead of `web/`. Node 26 is a
+secondary mismatch, not the cause of serving Python. No local rewrites conflict.
+Project defaults list iad1, but actual deployments are fra1 from repository config.
+Standard Protection is configured; the supplied Production domains are publicly
+reachable. Interview requests fail closed without Production configuration.
+Recommend separately approved access controls or retirement of unintended
+Production endpoints, including public schema exposure; leave those
+deployments, aliases, protection and bootstrap unchanged in this task.
+
+Official schema confirms `fluid`, framework, regions, commands and function
+duration belong in vercel.json; rootDirectory/nodeVersion belong in the project
+API/package manifest. Secret values are write-only, so existing sensitive values
+cannot be synchronised by reading them back. The script must use original secure
+operator input and preserve existing secret records.
+
+## Follow-up implementation and measured verification
+
+Changes: root/web vercel.json now explicitly enable Fluid compute; web pins
+install/build commands. Python deployment excludes scripts from upload/bundling.
+The root environment example removes redundant constants/shared-key placeholders
+and comments optional provider defaults. No application provider, model, scoring,
+quota, lease or personal-key handling logic changed.
+
+Added `scripts/deploy-vercel.ps1`, helpers under `scripts/vercel/` and focused
+PowerShell/pytest checks. The workflow pins audited existing project IDs, uses
+GET-only preflight, approval hashes, separate committed-source archives/project
+links, repository locking, staged-source hashes and Preview-only API operations.
+Write-only existing secrets are preserved; original protected operator inputs
+are needed for missing frontend copies. Windows DPAPI protects local inputs.
+Interrupted launches require an identified matching deployment before resuming;
+completed receipts prevent duplicate deployments. No project creation, paid
+feature activation, Production deploy/promotion, shared provider keys or old
+`interviewiq-api-preview` mutation exists in this workflow.
+
+| Command/check | Exit | Result |
+|---|---|---|
+| `pwsh -File scripts/deploy-vercel.ps1 -DryRun -Offline -VercelCliPath <cached-vc.js>` | 0 | Local plan; no CLI execution/network/mutation; hostedVerified=false |
+| `pwsh -File scripts/deploy-vercel.ps1 -DryRun -VercelCliPath <cached-vc.js> -StateDirectory <ignored-online-state>` | 0 | Real GET-only preflight; exact five frontend setting corrections and Preview variable plan |
+| PowerShell parser over main/helpers | 0 | Syntax passed |
+| `python -m pytest tests/test_vercel_deployment_script.py -q --tb=short` | 0 | 6 passed; synthetic CLI/HTTP/DPAPI/context/recovery/idempotency/approval tests |
+| Targeted hosted/provider/runtime/identity/admission pytest modules | 0 | 56 passed; two existing deprecation warnings |
+| `npm run lint`, `npm run typecheck`, `npm run build` in web | 0 | Passed; HTML page plus dynamic API proxy built |
+| `python -m ruff check .` | 0 | Passed |
+| Manifest consistency and `python -m pip check` | 0 | Passed |
+| Socket-blocked `api.index:app` import and health route check | 0 | Passed; no network/provider call |
+| Official downloaded schema with existing Ajv dependency | 0 | Both configurations passed; invented rootDirectory property rejected |
+
+The official schema currently declares draft-04 while including numeric
+exclusiveMinimum keywords in unused experimental trigger definitions. Its
+metaschema self-check failed with installed Ajv 6. Configuration validation then
+passed against the unchanged schema with only schema self-validation disabled;
+actual input validation and additional-property assertions remained enabled.
+No schema/dependency or application assertion was altered to obtain a pass.
+
+During script development, the first online dry-run found omitted optional
+gitBranch metadata under strict PowerShell; indexed optional access fixed it.
+Read-only inspection also confirmed deployment ownership is ownerId, not teamId;
+the recovery guard and mock deployment tests now enforce the actual API field.
+A new staged-source integrity check initially counted its own local link files;
+the corrected path boundary excludes only .vercel metadata and rejects added or
+modified application files. The focused tests passed after these corrections.
+Windows .cmd initially split a diagnostic API query at an ampersand; direct Node
+execution with ProcessStartInfo.ArgumentList preserves it, with regression coverage.
+Raw local outputs remain ignored in `.verification-local/vercel-*.txt`; prior
+verification logs above are preserved. No unrelated full suite/browser rerun was
+needed: accepted 607/30/22 baseline results remain separate from this follow-up.
+
+**[Blocked]** Apply still requires separate explicit remote-change/deployment
+approval, a user-created clean commit, and original auth/signing/Redis/bypass
+inputs. Current local plans must be regenerated for the exact revision to deploy.
+Existing optional hosted Sensitive values were not retrieved and remain
+**[Unverified]**; the script preserves them and fails closed on invalid runtime
+configuration. Real Linux packaging, corrected protected hosted routing/cookies,
+actual Redis quotas/leases and model availability remain hosted release gates.
+The Apply path was verified with synthetic transports, not executed remotely.

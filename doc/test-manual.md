@@ -9,6 +9,13 @@ HTTPS origins, remote opt-in and private protection headers. Provider-selection
 browser tests verify required provider/key fields when `api_key_required=true`.
 See [deployment settings and remaining gates](vercel-frontend.md).
 
+Deployment automation: run `python -m pytest tests/test_vercel_deployment_script.py`
+using the project interpreter. PowerShell/Node fixtures use synthetic credentials,
+mock deployment receipts and no external networking. They check dry-run mutation
+guards, Preview-only contexts, write-only secret preservation, DPAPI, interruption
+recovery, idempotency, protected catalogue verification and inference exclusion.
+Online dry-run inspects metadata only; hosted Apply needs separate explicit approval.
+
 1. Start the Next.js app and verify welcome and setup on desktop and mobile.
 2. Enter optional CV/JD text, select settings and start the interview.
 3. Verify one question per request and the configured session length.

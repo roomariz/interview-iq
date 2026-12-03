@@ -12,6 +12,7 @@ tests
 doc
 agents
 deployment
+scripts
 *.log
 web
 .verification-local

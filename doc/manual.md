@@ -39,6 +39,9 @@ while handling requests. It is not saved to browser storage, reports or server
 configuration. Restart, Exit or refresh clears it; Back to Setup preserves it.
 The Configured service option uses the existing backend configuration where available.
 Hosted personal-key services require a provider choice and your own key.
+If the hosted welcome page displays a JSON endpoint error, ask the operator to
+check the frontend Vercel project's `web` root and Next.js framework. A successful
+build alone does not establish that the frontend interface was deployed.
 Protected hosted demonstrations keep their configured provider and do not accept
 personal keys. Reload provider options if the list could not be loaded.
 
