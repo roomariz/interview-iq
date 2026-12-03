@@ -38,3 +38,24 @@ provider failure/retry, signed identity, duplicate-submit protection and restart
 while a real backend response is pending. The eight migrated coaching scenarios
 are mapped in [the scenario decisions](frontend-cleanup-scenarios.md). Their
 synthetic evaluation responses verify presentation, not live model quality.
+
+## Provider/model and personal-key controls
+
+Use synthetic keys and mocked provider responses throughout these checks.
+Select Google, OpenRouter, Ollama or xAI and verify only its configured models are
+listed. Changing provider must clear the previous key; changing model stays within
+that provider. A personal selection must require a nonempty password field.
+Verify context, question, evaluation and sample-answer requests retain the same
+selection; Retry must not silently switch provider/model. Back to Setup retains
+the current key; Restart, Exit and refresh clear it. Check local/session storage
+and downloaded reports contain no key. Unknown model/provider pairs must fail.
+The configured-service path must continue to work without a personal key.
+Hosted protected demonstrations must not accept personal keys or override models.
+
+Automated checks: `tests/test_provider_selection.py`,
+`web/tests/provider-selection.test.ts` and
+`web/e2e/provider-selection.spec.ts`. They verify real evaluation-stage selection,
+request isolation, private-header forwarding, server auth, output/error privacy,
+model binding, report exclusion and restart/refresh clearing without live inference.
+
+Mocked verification: exercise both `mock_mode=true` and `mock_mode=false` metadata using synthetic responses. Confirm the banner/badge, CV synthetic-data hint and evaluation/session JSON notices appear only in mock mode. The protected mocked backend must retain its disclosure, even if an old response omits the flag. See `web/e2e/runtime-mode.spec.ts` and `tests/test_runtime_mode.py`.

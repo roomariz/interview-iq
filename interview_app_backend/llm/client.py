@@ -32,6 +32,7 @@ from interview_app_backend.llm.client_support import (
     get_last_llm_call_metadata, clear_last_llm_call_metadata,  # noqa: F401
 )
 from config import settings
+from config.provider_selection import CURRENT, create_selected_client
 from interview_app_backend.llm.ollama_client import OllamaCloudClient
 from interview_app_backend.llm.google_chat import call_google_chat
 from interview_app_backend.llm.provider_clients import get_grok_client, get_google_client, create_google_client  # noqa: F401
@@ -56,6 +57,8 @@ def create_openrouter_client(api_key: str) -> OpenAI:
 
 def get_openrouter_client() -> OpenAI | OllamaCloudClient:
     """Legacy service factory; honours the configured LLM provider."""
+    if CURRENT.get():
+        return create_selected_client(CURRENT.get())
     if settings.LLM_PROVIDER == "ollama":
         return OllamaCloudClient()
     if settings.LLM_PROVIDER == "grok":
@@ -82,7 +85,10 @@ def call_llm(
     max_models_per_provider: int = MAX_MODELS_PER_PROVIDER,
 ) -> str:
     check()
-    if settings.LLM_PROVIDER in {"grok", "google"}:
+    selection = CURRENT.get()
+    if selection:
+        provider = selection.provider
+    elif settings.LLM_PROVIDER in {"grok", "google"}:
         provider = settings.LLM_PROVIDER
     if isinstance(client, OllamaCloudClient) or provider == "ollama":
         ollama_client = client if isinstance(client, OllamaCloudClient) else OllamaCloudClient()
@@ -97,7 +103,7 @@ def call_llm(
         except RuntimeError as exc:
             _set_last_llm_call_metadata(status="failure", task=_normalise_task_name(task),
                                         provider="ollama", model=ollama_client.model)
-            if str(exc) == "cancelled" or not settings.OLLAMA_FALLBACK_TO_OPENROUTER:
+            if selection or str(exc) == "cancelled" or not settings.OLLAMA_FALLBACK_TO_OPENROUTER:
                 raise
             if not OPENROUTER_API_KEY:
                 raise RuntimeError("OpenRouter fallback requires OPENROUTER_API_KEY") from exc
@@ -105,9 +111,11 @@ def call_llm(
             provider = "open-router"
     last_error: Exception | None = None
     task_name = _normalise_task_name(task)
-    primary_model = PROVIDER_MODELS.get(provider, MODEL_NAME) if provider else MODEL_NAME
+    primary_model = selection.model if selection else (PROVIDER_MODELS.get(provider, MODEL_NAME) if provider else MODEL_NAME)
     use_google_chat = provider == "google"
-    if is_free_model(primary_model):
+    if selection:
+        models_to_try = [primary_model]
+    elif is_free_model(primary_model):
         models_to_try = get_fallback_chain(primary_model, task=task_name)
     else:
         models_to_try = [primary_model]
@@ -116,7 +124,7 @@ def call_llm(
     for model_index, model in enumerate(models_to_try):
         if should_abort and should_abort():
             raise RuntimeError("cancelled")
-        provider = _extract_provider(model)
+        provider = selection.provider if selection else _extract_provider(model)
         for attempt in range(1, MAX_ATTEMPTS_PER_MODEL + 1):
             check()
             elapsed_seconds = time.monotonic() - call_started_at
@@ -234,15 +242,9 @@ def call_llm(
                 break
         if model_index < len(models_to_try) - 1:
             next_model = models_to_try[model_index + 1]
-            LOGGER.info(
-                "LLM_FALLBACK",
-                extra={
-                    "task": task_name,
-                    "provider": _extract_provider(next_model),
-                    "model": next_model,
-                }
-            )
-    _set_last_llm_call_metadata(status="failure", task=task_name, provider=_extract_provider(models_to_try[-1]), model=models_to_try[-1])
+            LOGGER.info("LLM_FALLBACK", extra={"task": task_name, "provider": _extract_provider(next_model), "model": next_model})
+    _set_last_llm_call_metadata(status="failure", task=task_name,
+                                provider=selection.provider if selection else _extract_provider(models_to_try[-1]), model=models_to_try[-1])
     LOGGER.warning("LLM_FAILURE_FINAL", extra={"task": task_name, "model": models_to_try[-1],
                                                "reason": "all_retries_failed"})
     raise RuntimeError("We encountered an issue. Please try again in a few moments.") from last_error

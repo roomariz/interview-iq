@@ -22,7 +22,10 @@ Apply all three together; direct user instructions take precedence within securi
 - The browser communicates only with same-origin Next.js route handlers.
 - Backend bearer credentials, visitor signing keys and protection-bypass secrets
   stay server-side. The browser holds only an opaque signed HttpOnly visitor cookie.
-- Provider keys belong only to backend environment variables; never hardcode keys.
+- Configured service keys belong in backend environment variables; never hardcode keys.
+- User-supplied provider keys are permitted only in temporary local-session input,
+  forwarded as private headers and held in request context; never persist or log them.
+  Keep hosted mock/free-model provider restrictions pinned and reject personal keys.
 - Preserve OpenRouter, direct Google, xAI and Ollama integrations and their explicit
   fallback configuration. Do not introduce direct OpenAI provider usage.
 - Preserve candidate performance verdicts separately from evaluation uncertainty.

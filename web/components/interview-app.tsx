@@ -13,8 +13,8 @@ export function InterviewApp() {
   const latest = s.answers.at(-1);
   const valid = s.answer.trim().length >= 50 && s.answer.trim().length <= 2000 && safeInput(s.answer);
   return <><header className="topbar"><button className="brand" onClick={() => app.reset()} aria-label="InterviewIQ home"><span className="brand-icon" aria-hidden="true">iq</span>Interview<span>IQ</span></button>
-    <span className="topbar-note">A little practice. A lot more confidence.</span><span className="badge">MOCK DEMONSTRATION</span></header>
-    <div className="demo-banner" role="note">{demoNotice}</div>
+    <span className="topbar-note">A little practice. A lot more confidence.</span>{app.mockMode && <span className="badge">MOCK DEMONSTRATION</span>}</header>
+    {app.mockMode && <div className="demo-banner" role="note">{demoNotice}</div>}
     <div className={`layout ${s.screen === "welcome" ? "welcome-layout" : ""}`}>
       {s.screen !== "welcome" && <aside className="sidebar no-print"><span className="eyebrow">YOUR INTERVIEW</span><h2>Practice with purpose.</h2>
         <dl>{[["Role", s.settings.role], ["Difficulty", s.settings.difficulty], ["Persona", s.settings.persona],
@@ -33,7 +33,8 @@ export function InterviewApp() {
           <button onClick={() => app.navigate(s.screen)}>Cancel</button></div>}
         <fieldset className="screen-content" disabled={!!busy} hidden={!!busy}>
           {s.screen === "welcome" && <Welcome start={() => app.navigate("setup")} />}
-          {s.screen === "setup" && <Setup settings={s.settings} update={app.settings} start={app.start} />}
+          {s.screen === "setup" && <Setup settings={s.settings} update={app.settings} start={app.start} apiKey={app.apiKey} setApiKey={app.setApiKey}
+            mockMode={app.mockMode} setMockMode={app.setMockMode} />}
           {s.screen === "question" && <div className="stack"><section className="card question-card"><div className="question-header"><span className="eyebrow">QUESTION {s.index} / {s.context?.session_question_limit}</span>
             <span className="pill">{text(s.questions[0]?.question_type).replaceAll("_", " ") || s.settings.question_type}</span></div>
             <h1>{s.questions[0]?.question}</h1><p className="muted">{s.context?.provider} · {s.context?.model}</p></section>
@@ -48,7 +49,7 @@ export function InterviewApp() {
                 {s.answers.length > 0 && <button type="button" onClick={() => app.navigate("summary")}>End & View Summary</button>}</div></form></section>
             {s.questions.length > 1 && <details className="card"><summary>Prepared questions ({s.questions.length})</summary><ol>{s.questions.map((q, i) => <li key={i}>{q.question}</li>)}</ol></details>}</div>}
           {s.screen === "feedback" && latest && <Feedback evaluation={latest} next={app.next} example={app.example}
-            summary={() => app.navigate("summary")} last={s.index >= (s.context?.session_question_limit || 1)} />}
+            summary={() => app.navigate("summary")} last={s.index >= (s.context?.session_question_limit || 1)} mockMode={app.mockMode} />}
           {s.screen === "example" && <div className="stack"><section className="card"><span className="eyebrow">LEARNING REFERENCE</span><h1>Stronger answer example</h1>
             <h2>Your question</h2><p>{latest?.question}</p><h2>Your submitted answer</h2><p className="preserve">{latest?.answer}</p>
             <h2>Example answer</h2><p className="preserve">{s.example}</p><p className="muted">A learning reference, not the only right answer.</p></section>

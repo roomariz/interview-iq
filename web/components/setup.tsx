@@ -1,10 +1,13 @@
 import type { Settings } from "../lib/contracts";
+import { ProviderSettings } from "./provider-settings";
 const stacks = ["Java / Spring Boot", "Python / FastAPI", "React / Angular", "Node.js / TypeScript",
   "SQL / PostgreSQL", "AWS / Docker", "Kubernetes / CI/CD"];
-export function Setup({ settings: s, update, start }: { settings: Settings; update: (s: Partial<Settings>) => void; start: () => void }) {
+export function Setup({ settings: s, update, start, apiKey, setApiKey, mockMode, setMockMode }: { settings: Settings; update: (s: Partial<Settings>) => void;
+  start: () => void; apiKey: string; setApiKey: (value: string) => void; mockMode: boolean; setMockMode: (value: boolean) => void }) {
   return <section className="card"><div className="section-heading"><span className="eyebrow">MAKE IT YOURS</span>
     <h1>Set up your interview</h1><p>Choose your role and personalise your practice.</p></div>
     <form onSubmit={e => { e.preventDefault(); start(); }}>
+      <ProviderSettings settings={s} update={update} apiKey={apiKey} setApiKey={setApiKey} setMockMode={setMockMode} />
       <div className="form-grid">
         <label>Role <span aria-hidden="true">*</span><select value={s.role} onChange={e => update({ role: e.target.value })} required>
           {["Backend Engineer", "Frontend Engineer", "Full Stack Engineer", "Data Engineer"].map(v => <option key={v}>{v}</option>)}</select></label>
@@ -14,7 +17,7 @@ export function Setup({ settings: s, update, start }: { settings: Settings; upda
           {["Friendly", "Neutral", "Strict"].map(v => <option key={v}>{v}</option>)}</select></label>
         <label>Response style<select value={s.response_style} onChange={e => update({ response_style: e.target.value as Settings["response_style"] })}>
           {["Concise", "Detailed"].map(v => <option key={v}>{v}</option>)}</select></label>
-        <label>CV content <small>Optional · synthetic data only</small><textarea value={s.cv_context} maxLength={20000}
+        <label>CV content <small>Optional{mockMode ? " · synthetic data only" : ""}</small><textarea value={s.cv_context} maxLength={20000}
           placeholder="Paste your experience, skills and projects…" onChange={e => update({ cv_context: e.target.value })} rows={7} /></label>
         <label>Job description <small>Optional</small><textarea value={s.jd_context} maxLength={20000}
           placeholder="Paste the role requirements…" onChange={e => update({ jd_context: e.target.value })} rows={7} /></label>

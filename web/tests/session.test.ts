@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { applyFeedback, buildSummary, initialSession, performanceBand, questionPayload } from "../lib/session";
-import { evaluation, question } from "./fixtures";
+import { context, evaluation, question } from "./fixtures";
 test("adaptation, previous questions and summaries preserve the completed workflow", () => {
-  let session = { ...initialSession(), started: 1000 };
+  let session = initialSession();
+  session = { ...session, context, started: 1000 };
   session = applyFeedback(session, evaluation());
   assert.deepEqual(session.focusAreas, ["Structure"]);
   assert.equal(session.settings.question_type, "auto");
@@ -16,7 +17,7 @@ test("adaptation, previous questions and summaries preserve the completed workfl
   assert.equal(report.session_duration, "2 minutes");
   assert.equal(report.evaluation_notice, "2 question(s) evaluated with reduced confidence.");
   assert.equal(report.latest_question_recap?.summary, "Your diagnosis is grounded in evidence.");
-  assert.ok(report.demonstration_notice.includes("mocked"));
+  assert.ok(report.demonstration_notice?.includes("mocked"));
 });
 test("confidence does not replace the performance verdict, and sessions are isolated", () => {
   const first = applyFeedback(initialSession(), evaluation());

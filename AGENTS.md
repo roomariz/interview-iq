@@ -200,6 +200,8 @@ PRD → Architecture → Features → Mockups
 | 2026-12-03 | security | Acceptance closure supersedes the disconnected checkpoint; close real proxy/FastAPI and scenario gaps locally, retain fresh-install/Redis gates and separate readiness decisions | User final closure scope |
 | 2026-12-03 | security | Final recovery is narrow: verify saved confidence assertions, preserve each result immediately, reuse completed frontend checks and distinguish local Phase 1 acceptance from external release gates | User recovery constraint |
 | 2026-12-03 | architecture | Final pre-commit correction preserves original product/design specifications and historical provenance; documentation checks only, reuse accepted Phase 1 evidence; no code, tests, commit, push, deployment or Phase 2 | User documentation correction scope |
+| 2026-12-03 | UX | Supersedes automatic Google fallback: add UI selection of existing providers and associated models with user-supplied session-only API keys; no new provider/model integrations, live calls, deployment or stored keys | User provider-selection correction |
+| 2026-12-03 | UX | Hide mock demonstration banner/badge and report notices for real-provider sessions; retain disclosure for mocked responses using backend-owned mode metadata | User live-session labelling correction |
 **Note:** MUST log any user correction or constraint in the table above.
 Categories: `architecture`, `security`, `UX`, `performance`
 

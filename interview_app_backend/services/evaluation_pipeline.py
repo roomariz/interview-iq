@@ -12,6 +12,7 @@ from interview_app_backend.services.pipeline_output import (
 from interview_app_backend.utils.validation import block_prompt_injection, validate_answer_length, validate_text
 from config.model_profiles import is_free_model
 from config.settings import MODEL_NAME
+from config.provider_selection import selected_model
 
 class EvaluationPipeline:
     def run(self, question: str, answer: str) -> dict[str, Any]:
@@ -27,7 +28,7 @@ class EvaluationPipeline:
 
         from interview_app_backend.services import evaluation_service as service
 
-        if is_free_model(MODEL_NAME):
+        if is_free_model(selected_model(MODEL_NAME)):
             reference_answer = ""
             semantic_similarity_score = 0.0
         else:

@@ -12,6 +12,8 @@ TextList = Annotated[list[ShortText], Field(max_length=30)]
 
 class RequestModel(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+    provider: Literal["", "google", "open-router", "ollama", "grok"] = ""
+    model: ShortText = ""
 
     @model_validator(mode="after")
     def reject_instructions(self):
@@ -48,6 +50,7 @@ class ContextRequest(RequestModel):
 
 
 class ContextResponse(BaseModel):
+    mock_mode: bool = False
     tech_stack: list[str]
     competencies: list[str]
     question_type: str
@@ -57,6 +60,19 @@ class ContextResponse(BaseModel):
     free_mode: bool
     session_question_limit: Annotated[int, Field(ge=1, le=10)]
     question_list_count: Annotated[int, Field(ge=1, le=5)]
+
+
+class ProviderOption(BaseModel):
+    provider: Literal["google", "open-router", "ollama", "grok"]
+    models: list[ShortText]
+
+
+class ProviderOptionsResponse(BaseModel):
+    mock_mode: bool = False
+    providers: list[ProviderOption]
+    allow_api_key: bool
+    default_provider: str
+    default_model: str
 
 
 class QuestionRequest(ContextRequest):

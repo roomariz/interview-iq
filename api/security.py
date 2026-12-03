@@ -109,9 +109,9 @@ class InterviewSecurity:
             if not message.get("more_body", False):
                 break
         if visitor:
-            from shared.api_contracts import ContextRequest, QuestionRequest, EvaluationRequest, ExampleRequest
+            from shared.api_contracts import ContextRequest, QuestionRequest, EvaluationRequest, ExampleRequest, RequestModel
             schemas = {"context": ContextRequest, "question": QuestionRequest,
-                       "evaluate": EvaluationRequest, "example-answer": ExampleRequest}
+                       "evaluate": EvaluationRequest, "example-answer": ExampleRequest, "providers": RequestModel}
             schema = schemas.get(scope["path"].rsplit("/", 1)[-1])
             if schema:
                 try:

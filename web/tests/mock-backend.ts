@@ -14,6 +14,11 @@ const server = createServer(async (req, res) => {
   let raw = "";
   for await (const chunk of req) raw += chunk;
   const body = JSON.parse(raw);
+  if (req.url === "/api/interview/providers") return send(200, { mock_mode: true, allow_api_key: true,
+    default_provider: "mock", default_model: context.model,
+    providers: [{ provider: "google", models: ["gemini-3.5-flash-lite"] },
+      { provider: "open-router", models: ["google/gemma-4-31b-it:free", "google/gemma-3-12b-it:free"] },
+      { provider: "ollama", models: ["gemma4:cloud"] }] });
   if (req.url === "/api/interview/context") return send(200, context);
   if (req.url === "/api/interview/question") {
     if (body.question_list_count !== context.question_list_count) return send(422, {});

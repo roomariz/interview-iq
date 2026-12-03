@@ -1,7 +1,7 @@
 import { dimensions, type Evaluation } from "../lib/contracts";
 import { assessmentBand, average, demoNotice, downloadJSON, list, notes, object, summaryText, text } from "../lib/session";
-export function Feedback({ evaluation: e, next, example, summary, last }: {
-  evaluation: Evaluation; next: () => void; example: () => void; summary: () => void; last: boolean;
+export function Feedback({ evaluation: e, next, example, summary, last, mockMode = false }: {
+  evaluation: Evaluation; next: () => void; example: () => void; summary: () => void; last: boolean; mockMode?: boolean;
 }) {
   const trust = object(e.trust);
   const detail = object(e.overall_decision_detail);
@@ -30,7 +30,7 @@ export function Feedback({ evaluation: e, next, example, summary, last }: {
         {text(e.follow_up.reasoning_action) && <p>{text(e.follow_up.reasoning_action)}</p>}</div>}</section>
     <div className="actions"><button className="primary" onClick={next}>{last ? "View Session Summary" : "Next Question →"}</button>
       <button onClick={example}>Show Example Answer</button><button onClick={summary}>End & View Summary</button>
-      <button onClick={() => downloadJSON("evaluation-report.json", { ...e, demonstration_notice: demoNotice })}>Download Evaluation JSON</button></div>
+      <button onClick={() => downloadJSON("evaluation-report.json", { ...e, ...(mockMode ? { demonstration_notice: demoNotice } : {}) })}>Download Evaluation JSON</button></div>
     <details className="card"><summary>Technical evaluation (JSON)</summary><pre>{JSON.stringify(e, null, 2)}</pre></details>
   </div>;
 }

@@ -7,6 +7,7 @@ export type Session = {
   focusAreas: string[]; adaptation: { focus: string; streak: number }[];
 };
 export const defaultSettings: Settings = {
+  provider: "", model: "",
   role: "Backend Engineer", difficulty: "Easy", persona: "Friendly", response_style: "Concise",
   temperature: 0.7, cv_context: "", jd_context: "", question_type: "auto", focus: "",
   question_index: 1, question_list_count: 1, asked_topics: [], tech_stack: [],
@@ -56,7 +57,7 @@ export function buildSummary(session: Session, now = Date.now()) {
   const uniqueNotes = (key: string) => [...new Set(session.answers.flatMap(a => notes(a, key)))];
   const reduced = session.answers.filter(a => ["low", "medium"].includes(text(object(a.trust).trust_level)) ||
     (typeof object(a.evaluation_confidence).overall === "number" && Number(object(a.evaluation_confidence).overall) < 0.5)).length;
-  return { title: "Interview Session Complete!", demonstration_notice: demoNotice,
+  return { title: "Interview Session Complete!", ...(session.context?.mock_mode ? { demonstration_notice: demoNotice } : {}),
     overall_performance: `${Math.round(overall * 10)}% (${overall < 7 ? "Needs Improvement" : "Good"})`,
     questions_completed: session.answers.length, session_duration: `${Math.max(0, Math.floor((now - session.started) / 60000))} minutes`,
     average_scores: averages, strengths: uniqueNotes("strengths").slice(0, 3),

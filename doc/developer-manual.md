@@ -91,3 +91,31 @@ Only provider responses and Redis transport are doubled. This does not execute
 the separate opt-in real Redis tests. Python discovery supports `PYTHON`, a local
 virtual environment, or the CI Python interpreter. No developer credentials are
 loaded by the FastAPI browser fixture; external socket connections are blocked.
+
+## Session provider selection
+
+`POST /api/interview/providers` returns existing provider/model options and whether
+personal keys are accepted. It uses the same server proxy/authentication boundary.
+The options derive from configured Google, OpenRouter, Ollama and xAI models;
+arbitrary providers, models and destinations are rejected. No integration was added.
+Context/question/evaluation/example requests accept optional `provider` and `model`.
+Missing selection retains the previous configured behaviour and fallback settings.
+Explicit selection requires the user's own key and pins that provider/model.
+
+The password input lives outside serialisable interview/session/report state.
+The browser sends `X-Interview-Provider-Key`; Next.js validates and forwards it
+only to loopback FastAPI, alongside existing server-owned authentication/identity.
+FastAPI validates the pair/key and binds a private ContextVar for the request,
+including worker/provider threads. It never mutates shared settings or writes the
+key to environment variables, files or logs. Schema/grounding/deadline/quota
+controls remain in force. Keys must be 1–512 printable ASCII characters without
+spaces; error responses remain sanitised. Do not log request headers.
+
+Personal selection is local/test only. Production/Vercel and the approved remote
+mock reject personal keys and retain pinned providers, budgets and protection.
+No automatic Google default/fallback change was retained. Restart the backend and
+frontend to load the new contracts/UI; no credentials or deployment changes are
+needed. Provider SDK, evaluation pipeline, proxy privacy, concurrency and browser
+lifecycle regressions use synthetic keys and mocked provider responses only.
+
+Runtime disclosure: context/provider-options responses include server-owned `mock_mode`. The existing installed mock overlay sets this flag; the proxy also retains mock disclosure for the approved permanent mocked destination. The UI and JSON exports use the flag rather than treating an API key or user data as proof of live inference. Ordinary provider responses omit mock notices.

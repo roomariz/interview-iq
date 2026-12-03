@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import config.settings as settings
+from config.provider_selection import selected_model
 
 FREE_ROUTED_MODEL = "google/gemma-4-31b-it:free"
 
@@ -36,6 +37,7 @@ def is_free_model(model_name: str | None) -> bool:
 
 
 def get_model_profile(model_name: str | None) -> dict[str, object]:
+    model_name = selected_model(model_name or "")
     profile_key = "free" if is_free_model(model_name) else "paid"
     return dict(MODEL_CONFIG[profile_key])
 

@@ -10,6 +10,7 @@ import requests
 from pydantic import ValidationError
 
 from config import settings
+from config.provider_selection import CURRENT
 from config.model_profiles import get_model_profile
 from interview_app_backend.llm.question_generation_parser import parse_question_generation_response
 from interview_app_backend.utils.logging_config import get_llm_logger
@@ -42,7 +43,10 @@ def _validate_output(text: str, task: str, prompt: str = "") -> None:
 
 class OllamaCloudClient:
     def __init__(self) -> None:
-        self.model = {"gemma4:cloud": "gemma4:31b"}.get(settings.OLLAMA_MODEL, settings.OLLAMA_MODEL)
+        selection = CURRENT.get()
+        model = selection.model if selection else settings.OLLAMA_MODEL
+        self.api_key = selection.api_key if selection else settings.OLLAMA_API_KEY
+        self.model = {"gemma4:cloud": "gemma4:31b"}.get(model, model)
 
     def call(
         self,
@@ -55,7 +59,7 @@ class OllamaCloudClient:
             raise RuntimeError("cancelled")
         if settings.OLLAMA_HOST.rstrip("/") != "https://ollama.com":
             raise RuntimeError("OLLAMA_HOST must be https://ollama.com for Ollama Cloud")
-        if not settings.OLLAMA_API_KEY:
+        if not self.api_key:
             raise RuntimeError("OLLAMA_API_KEY is not set")
         if not self.model or settings.LLM_TIMEOUT <= 0:
             raise RuntimeError("Configure a non-empty OLLAMA_MODEL and positive LLM_TIMEOUT")
@@ -84,7 +88,7 @@ class OllamaCloudClient:
                 timeout = remaining(settings.LLM_TIMEOUT)
                 response = provider_call(lambda: requests.post(
                     "https://ollama.com/api/chat",
-                    headers={"Authorization": f"Bearer {settings.OLLAMA_API_KEY}"},
+                    headers={"Authorization": f"Bearer {self.api_key}"},
                     json=body,
                     timeout=timeout,
                     allow_redirects=False,

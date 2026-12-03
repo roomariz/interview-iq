@@ -1,6 +1,6 @@
 import { evaluationResponse } from "../lib/contracts";
 export const answer = "I would measure request latency, inspect the query plan and compare the result after the change using representative traffic.";
-export const context = { tech_stack: ["Python / FastAPI"], competencies: ["Reliability"], question_type: "technical",
+export const context = { mock_mode: true, tech_stack: ["Python / FastAPI"], competencies: ["Reliability"], question_type: "technical",
   gap_analysis: { has_gaps: true, missing_skills: ["sql"] }, model: "local-mocked-model", provider: "mock",
   free_mode: false, session_question_limit: 5, question_list_count: 1 };
 export function question(index: number) { return `A service has slow requests in scenario ${index}. How would you diagnose the bottleneck?`; }

@@ -59,9 +59,13 @@ export async function proxyInterview(request: Request, action: string, token: st
   let config;
   try { config = backendConfig(env); }
   catch { throw new ProxyError(503, "The demonstration service connection is not configured."); }
+  const providerKey = request.headers.get("x-interview-provider-key") || "";
+  if (providerKey && (!/^[\x21-\x7e]{1,512}$/.test(providerKey) || config.url === mockBackend))
+    throw new ProxyError(422, "Session API keys are unavailable or invalid for this service.");
   const visitor = validVisitor(token, config.signingKey) ? token : issueVisitor(config.signingKey);
   const headers: Record<string, string> = { "Content-Type": "application/json",
     Authorization: `Bearer ${config.secret}`, "X-Interview-Visitor": visitor };
+  if (providerKey) headers["X-Interview-Provider-Key"] = providerKey;
   if (config.bypass) headers["x-vercel-protection-bypass"] = config.bypass;
   try {
     const response = await transport(`${config.url}/api/interview/${action}`, {
@@ -74,6 +78,8 @@ export async function proxyInterview(request: Request, action: string, token: st
     if (!output.success) throw new Error("Invalid output");
     if (action === "question" && questionResponse.parse(output.data).questions.length !==
         questionRequest.parse(parsed.data).question_list_count) throw new Error("Incomplete questionnaire");
+    if (config.url === mockBackend && (action === "context" || action === "providers"))
+      return { data: { ...output.data, mock_mode: true }, visitor };
     return { data: output.data, visitor };
   } catch (error) {
     if (error instanceof ProxyError) throw error;
