@@ -6,7 +6,9 @@ from fastapi import Security
 from api.errors import SafeRoute
 from api.provider_selection import use_provider_selection
 from api.runtime_mode import mock_mode
-from config.provider_selection import custom_selection_allowed, model_options, selected_model, selected_provider
+from config.provider_selection import (
+    custom_selection_allowed, model_options, selected_model, selected_provider, session_keys_required,
+)
 
 from config import settings
 from config.model_profiles import get_question_count, is_free_model
@@ -32,6 +34,7 @@ def providers(request: RequestModel):
     allowed = custom_selection_allowed()
     return ProviderOptionsResponse(
         mock_mode=mock_mode(),
+        api_key_required=allowed and session_keys_required(),
         providers=[{"provider": provider, "models": models} for provider, models in model_options().items()] if allowed else [],
         allow_api_key=allowed, default_provider=settings.LLM_PROVIDER, default_model=settings.MODEL_NAME,
     )

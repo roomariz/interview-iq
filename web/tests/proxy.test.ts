@@ -68,3 +68,19 @@ test("only loopback and the approved mocked remote are accepted", () => {
   assert.throws(() => backendConfig({ ...env, BACKEND_API_URL: mockBackend }));
   assert.equal(backendConfig({ ...env, BACKEND_API_URL: mockBackend, VERCEL_AUTOMATION_BYPASS_SECRET: "test-only" }).url, mockBackend);
 });
+
+test("hosted destinations require an exact trusted HTTPS origin and protection", () => {
+  const remote = { ...env, BACKEND_API_URL: "https://backend.vercel.app",
+    BACKEND_TRUSTED_ORIGIN: "https://backend.vercel.app", VERCEL_AUTOMATION_BYPASS_SECRET: "synthetic-bypass", VERCEL: "1" };
+  assert.equal(backendConfig(remote).url, remote.BACKEND_API_URL);
+  for (const change of [
+    { BACKEND_TRUSTED_ORIGIN: "https://other.vercel.app" },
+    { BACKEND_TRUSTED_ORIGIN: remote.BACKEND_API_URL + "/" },
+    { BACKEND_API_URL: "http://backend.vercel.app", BACKEND_TRUSTED_ORIGIN: "http://backend.vercel.app" },
+    { BACKEND_API_URL: "https://backend.vercel.app.attacker.invalid" },
+    { BACKEND_API_URL: remote.BACKEND_API_URL + "/path" },
+    { VERCEL_AUTOMATION_BYPASS_SECRET: "" },
+    { BACKEND_API_URL: env.BACKEND_API_URL },
+    { BACKEND_API_URL: "https://user:password@backend.vercel.app" },
+  ]) assert.throws(() => backendConfig({ ...remote, ...change }));
+});

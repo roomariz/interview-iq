@@ -2,7 +2,7 @@
 
 InterviewIQ has two independently deployable applications: the Next.js frontend
 in `web/` and the FastAPI backend at `api.index:app`. Python requires 3.12;
-Node.js requires 22 or newer. The browser calls the same-origin Next.js server
+Node.js is pinned to 24.x. The browser calls the same-origin Next.js server
 proxy, which alone holds backend authentication and visitor-signing secrets.
 The backend owns validation, provider calls, scoring, quotas and Redis leases.
 
@@ -61,9 +61,10 @@ authorised by these instructions. Keep existing personal Hobby ownership,
 protected Preview access, inert Production bootstrap, free-only verification
 budgets, authentication, visitor signatures, rate limits, Redis admission and
 lease controls. Both Vercel configurations disable automatic Git deployments.
-The frontend proxy permits loopback or the already approved protected mocked
-backend only, and requires a server-side protection-bypass header remotely.
-Do not widen that allowlist or publish a live frontend without separate approval.
+The frontend proxy permits local loopback, the permanent mocked backend or an
+explicitly pinned trusted HTTPS origin. Remote requests require the backend's
+server-side protection-bypass secret. Vercel rejects loopback destinations.
+See [deployment settings and environment values](vercel-frontend.md).
 
 Runtime pins in `pyproject.toml` and `requirements-backend.txt` must agree.
 `requirements.txt` includes the backend manifest; development adds pytest and Ruff.
@@ -104,15 +105,20 @@ Explicit selection requires the user's own key and pins that provider/model.
 
 The password input lives outside serialisable interview/session/report state.
 The browser sends `X-Interview-Provider-Key`; Next.js validates and forwards it
-only to loopback FastAPI, alongside existing server-owned authentication/identity.
+to authorised FastAPI destinations, alongside existing server-owned authentication/identity.
 FastAPI validates the pair/key and binds a private ContextVar for the request,
 including worker/provider threads. It never mutates shared settings or writes the
 key to environment variables, files or logs. Schema/grounding/deadline/quota
 controls remain in force. Keys must be 1–512 printable ASCII characters without
 spaces; error responses remain sanitised. Do not log request headers.
 
-Personal selection is local/test only. Production/Vercel and the approved remote
-mock reject personal keys and retain pinned providers, budgets and protection.
+Personal selection remains available locally. Production/Vercel requires explicit
+`BACKEND_ALLOW_SESSION_API_KEYS=true` on both applications and the frontend's
+`BACKEND_TRUSTED_ORIGIN` matching its backend URL. In hosted opt-in mode, every
+interview request requires provider/model/key, except the provider catalogue;
+shared provider credentials are unnecessary. Existing restricted mock/free-model
+overlays and the permanent mocked origin reject personal keys even with opt-in.
+Authentication, signed identities, production Redis quotas and leases remain mandatory.
 No automatic Google default/fallback change was retained. Restart the backend and
 frontend to load the new contracts/UI; no credentials or deployment changes are
 needed. Provider SDK, evaluation pipeline, proxy privacy, concurrency and browser

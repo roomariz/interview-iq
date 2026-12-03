@@ -64,9 +64,11 @@ class BackendConfig:
             from config import settings
             keys = {"ollama": settings.OLLAMA_API_KEY, "open-router": settings.OPENROUTER_API_KEY,
                     "google": settings.GOOGLE_API_KEY, "grok": settings.XAI_API_KEY}
-            if not keys[settings.LLM_PROVIDER] or settings.LLM_TIMEOUT <= 0:
+            from config.provider_selection import custom_selection_allowed, session_keys_required
+            personal_keys = session_keys_required() and custom_selection_allowed()
+            if (not personal_keys and not keys[settings.LLM_PROVIDER]) or settings.LLM_TIMEOUT <= 0:
                 raise ValueError("Provider configuration required")
-            if settings.OLLAMA_FALLBACK_TO_OPENROUTER and not settings.OPENROUTER_API_KEY:
+            if not personal_keys and settings.OLLAMA_FALLBACK_TO_OPENROUTER and not settings.OPENROUTER_API_KEY:
                 raise ValueError("Fallback provider configuration required")
         return cls(environment, deadline, backend, rate, concurrent, url, token, namespace,
                    visitor_key, visitor_rate, visitor_day, global_day, ingress_rate)

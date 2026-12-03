@@ -17,17 +17,17 @@ export function ProviderSettings({ settings, update, apiKey, setApiKey, setMockM
       if (!response.ok) throw new Error("Provider options are unavailable.");
       const data = providerOptions.parse(await response.json());
       if (!controller.signal.aborted) { setOptions(data); setMockMode(data.mock_mode); setError(""); }
-    }).catch(() => { if (!controller.signal.aborted) setError("Provider options are unavailable. You can still use the configured service."); });
+    }).catch(() => { if (!controller.signal.aborted) setError("Provider options are unavailable. Reload to check the available providers."); });
     return () => controller.abort();
   }, [retry, setMockMode]);
   const models = options?.providers.find(option => option.provider === settings.provider)?.models || [];
   return <fieldset className="provider-settings"><legend>Provider and model</legend>
     <div className="form-grid">
-      <label>AI provider<select value={settings.provider} onChange={event => {
+      <label>AI provider<select value={settings.provider} required={options?.api_key_required} onChange={event => {
         const provider = event.target.value as Settings["provider"];
         update({ provider, model: options?.providers.find(option => option.provider === provider)?.models[0] || "" });
       }}>
-        <option value="">Configured service{options ? ` (${options.default_provider})` : ""}</option>
+        <option value="">{options?.api_key_required ? "Choose a provider" : `Configured service${options ? ` (${options.default_provider})` : ""}`}</option>
         {options?.providers.map(option => <option key={option.provider} value={option.provider}>{labels[option.provider]}</option>)}
       </select></label>
       <label>AI model<select value={settings.model} disabled={!settings.provider} onChange={event => update({ model: event.target.value })}>

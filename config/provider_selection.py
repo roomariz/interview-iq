@@ -3,6 +3,7 @@
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 import os
+import sys
 
 from config import settings
 
@@ -27,8 +28,19 @@ def model_options() -> dict[str, list[str]]:
 
 
 def custom_selection_allowed() -> bool:
-    # Existing protected hosted artefacts retain their pinned provider and secrets.
-    return not os.getenv("VERCEL") and os.getenv("APP_ENV", "local") in {"local", "test"}
+    # Both packaged and repository overlays retain their pinned providers/budgets.
+    if any(getattr(sys.modules.get(name), flag, False) for name, flag in (
+        ("mock_preview", "INSTALLED"), ("deployment.mock_preview", "INSTALLED"),
+        ("free_model_transport", "_installed"), ("deployment.free_model_transport", "_installed"),
+    )):
+        return False
+    return session_keys_required() or (
+        not os.getenv("VERCEL") and os.getenv("APP_ENV", "local") in {"local", "test"})
+
+
+def session_keys_required() -> bool:
+    return os.getenv("BACKEND_ALLOW_SESSION_API_KEYS") == "true" and (
+        bool(os.getenv("VERCEL")) or os.getenv("APP_ENV") == "production")
 
 
 def selected_model(fallback: str) -> str:

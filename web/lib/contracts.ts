@@ -28,6 +28,7 @@ export const evaluationRequest = z.object({ ...selection, question, answer: z.st
 export const exampleRequest = z.object({ ...selection, answer: z.string().trim().min(1).max(2000) }).strict();
 export const providerOptions = z.object({
   mock_mode: z.boolean().default(false),
+  api_key_required: z.boolean().default(false),
   providers: z.array(z.object({ provider: provider.exclude([""]), models: z.array(short.min(1)).min(1) })),
   allow_api_key: z.boolean(), default_provider: z.string(), default_model: z.string(),
 });

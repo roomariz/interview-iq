@@ -69,6 +69,7 @@ class ProviderOption(BaseModel):
 
 class ProviderOptionsResponse(BaseModel):
     mock_mode: bool = False
+    api_key_required: bool = False
     providers: list[ProviderOption]
     allow_api_key: bool
     default_provider: str

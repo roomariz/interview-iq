@@ -1,6 +1,23 @@
 import { expect, test } from "@playwright/test";
 import { answer } from "../tests/fixtures";
 
+test("hosted personal-key mode requires a provider choice before submission", async ({ page }) => {
+  await page.route("**/api/interview/providers", route => route.fulfill({ json: {
+    mock_mode: false, api_key_required: true, allow_api_key: true,
+    providers: [{ provider: "google", models: ["gemini-3.5-flash-lite"] }],
+    default_provider: "google", default_model: "gemini-3.5-flash-lite",
+  } }));
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start Setup" }).click();
+  const provider = page.getByRole("combobox", { name: "AI provider", exact: true });
+  await expect(provider).toHaveAttribute("required", "");
+  await expect(provider.getByRole("option", { name: "Choose a provider", includeHidden: true })).toBeAttached();
+  await page.getByRole("button", { name: "Start Interview" }).click();
+  await expect(page.getByRole("heading", { name: "Set up your interview" })).toBeVisible();
+  await provider.selectOption("google");
+  await expect(page.getByLabel("Your API key", { exact: true })).toHaveAttribute("required", "");
+});
+
 test("provider selection binds models, carries a private session key and clears on restart", async ({ page }) => {
   const key = "synthetic-personal-provider-key";
   const submissions: { action: string; body: Record<string, unknown>; key: string | undefined }[] = [];

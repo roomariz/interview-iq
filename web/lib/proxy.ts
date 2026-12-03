@@ -9,14 +9,18 @@ export class ProxyError extends Error {
 export function backendConfig(env: Record<string, string | undefined> = process.env) {
   const url = new URL(env.BACKEND_API_URL || "http://127.0.0.1:8000");
   const local = ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname);
+  const trustedRemote = url.protocol === "https:" && !local &&
+    url.origin === env.BACKEND_TRUSTED_ORIGIN;
   if (url.username || url.password || url.search || url.hash || url.pathname !== "/" ||
-      !(local && url.protocol === "http:" || url.origin === mockBackend)) throw new Error("Invalid backend");
+      !(local && url.protocol === "http:" || url.origin === mockBackend || trustedRemote) ||
+      env.VERCEL && local) throw new Error("Invalid backend");
   const secret = env.BACKEND_API_SECRET || "";
   const signingKey = env.BACKEND_VISITOR_SIGNING_KEY || "";
   if (Buffer.byteLength(secret) < 32 || Buffer.byteLength(signingKey) < 32 || secret === signingKey) throw new Error("Invalid secrets");
   const bypass = env.VERCEL_AUTOMATION_BYPASS_SECRET || "";
   if (!local && !bypass) throw new Error("Protection bypass missing");
-  return { url: url.origin, secret, signingKey, bypass };
+  const allowApiKey = local || trustedRemote && env.BACKEND_ALLOW_SESSION_API_KEYS === "true";
+  return { url: url.origin, secret, signingKey, bypass, allowApiKey };
 }
 export async function readLimited(stream: ReadableStream<Uint8Array> | null, maximum = maximumBytes) {
   if (!stream) throw new ProxyError(422, "Please check the interview inputs.");
@@ -58,9 +62,9 @@ export async function proxyInterview(request: Request, action: string, token: st
   if (!parsed.success || !safeInput(parsed.data)) throw new ProxyError(422, messages[422]);
   let config;
   try { config = backendConfig(env); }
-  catch { throw new ProxyError(503, "The demonstration service connection is not configured."); }
+  catch { throw new ProxyError(503, "The interview service connection is not configured."); }
   const providerKey = request.headers.get("x-interview-provider-key") || "";
-  if (providerKey && (!/^[\x21-\x7e]{1,512}$/.test(providerKey) || config.url === mockBackend))
+  if (providerKey && (!/^[\x21-\x7e]{1,512}$/.test(providerKey) || !config.allowApiKey || config.url === mockBackend))
     throw new ProxyError(422, "Session API keys are unavailable or invalid for this service.");
   const visitor = validVisitor(token, config.signingKey) ? token : issueVisitor(config.signingKey);
   const headers: Record<string, string> = { "Content-Type": "application/json",

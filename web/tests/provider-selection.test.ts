@@ -41,3 +41,32 @@ test("personal keys cannot be sent to the protected remote mock or with invalid 
   }
   assert.equal(called, false);
 });
+
+test("remote personal keys need opt-in and retain private headers, auth and signed identity", async () => {
+  const remote = { ...env, BACKEND_API_URL: "https://backend.vercel.app",
+    BACKEND_TRUSTED_ORIGIN: "https://backend.vercel.app", VERCEL: "1",
+    VERCEL_AUTOMATION_BYPASS_SECRET: "synthetic-bypass", BACKEND_ALLOW_SESSION_API_KEYS: "true" };
+  let calls = 0;
+  const transport = (async (url, init) => {
+    calls++;
+    assert.equal(url, remote.BACKEND_API_URL + "/api/interview/evaluate");
+    const headers = init!.headers as Record<string, string>;
+    assert.equal(headers["X-Interview-Provider-Key"], key);
+    assert.equal(headers.Authorization, `Bearer ${remote.BACKEND_API_SECRET}`);
+    assert.ok(headers["X-Interview-Visitor"]);
+    assert.equal(headers["x-vercel-protection-bypass"], remote.VERCEL_AUTOMATION_BYPASS_SECRET);
+    assert.equal(init!.redirect, "error"); assert.equal(init!.cache, "no-store");
+    assert.ok(!String(init!.body).includes(key));
+    return Response.json(evaluation());
+  }) as typeof fetch;
+  for (const flag of [undefined, "false", "TRUE"]) {
+    await assert.rejects(proxyInterview(request(key), "evaluate", "", { ...remote, BACKEND_ALLOW_SESSION_API_KEYS: flag }, transport),
+      error => error instanceof ProxyError && error.status === 422);
+  }
+  assert.equal(calls, 0);
+  const result = await proxyInterview(request(key), "evaluate", "", remote, transport);
+  assert.equal(calls, 1); assert.ok(!JSON.stringify(result).includes(key));
+  await assert.rejects(proxyInterview(request(key), "evaluate", "", { ...remote,
+    BACKEND_API_URL: mockBackend, BACKEND_TRUSTED_ORIGIN: mockBackend }, transport), /unavailable or invalid/);
+  assert.equal(calls, 1);
+});

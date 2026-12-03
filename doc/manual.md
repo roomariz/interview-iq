@@ -26,7 +26,7 @@ confidence, verdicts, retries and cancellation with synthetic interview data.
 
 ## Choose a provider and use your own key
 
-In local Setup, choose AI provider, then one of its listed AI models. Enter your
+In Setup, choose AI provider, then one of its listed AI models. Enter your
 own API key in the password field. Google Gemini, OpenRouter, Ollama Cloud and
 xAI Grok use only the integrations/models already configured in this application.
 Changing provider updates its model list and clears the old key. Your choice
@@ -37,7 +37,8 @@ Usage is charged by your selected provider to your account.
 The application keeps the key only in this tab's temporary state and on the server
 while handling requests. It is not saved to browser storage, reports or server
 configuration. Restart, Exit or refresh clears it; Back to Setup preserves it.
-The Configured service option uses the existing backend configuration instead.
+The Configured service option uses the existing backend configuration where available.
+Hosted personal-key services require a provider choice and your own key.
 Protected hosted demonstrations keep their configured provider and do not accept
 personal keys. Reload provider options if the list could not be loaded.
 

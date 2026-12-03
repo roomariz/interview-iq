@@ -3,7 +3,7 @@
 from fastapi import HTTPException, Request
 
 from config.provider_selection import (
-    CURRENT, Selection, custom_selection_allowed, model_options, valid_api_key,
+    CURRENT, Selection, custom_selection_allowed, model_options, session_keys_required, valid_api_key,
 )
 
 
@@ -19,6 +19,8 @@ async def use_provider_selection(request: Request):
     provider, model = body.get("provider", ""), body.get("model", "")
     api_key = request.headers.get("x-interview-provider-key", "")
     if not provider and not model and not api_key:
+        if session_keys_required() and custom_selection_allowed() and not request.url.path.endswith("/providers"):
+            raise HTTPException(422, "A provider, model and session API key are required")
         yield
         return
     if not custom_selection_allowed():

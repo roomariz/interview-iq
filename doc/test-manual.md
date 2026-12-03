@@ -2,6 +2,13 @@
 
 Use synthetic inputs and a mocked backend only. Do not enter provider credentials.
 
+Hosted preparation checks: `tests/test_hosted_provider_selection.py` verifies
+production opt-in, required personal selection, authentication, signed visitors,
+Redis failures/rate limits and mock/free-model locks. Proxy tests verify trusted
+HTTPS origins, remote opt-in and private protection headers. Provider-selection
+browser tests verify required provider/key fields when `api_key_required=true`.
+See [deployment settings and remaining gates](vercel-frontend.md).
+
 1. Start the Next.js app and verify welcome and setup on desktop and mobile.
 2. Enter optional CV/JD text, select settings and start the interview.
 3. Verify one question per request and the configured session length.
