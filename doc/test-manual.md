@@ -1,5 +1,11 @@
 # Manual UI verification
 
+Production-only acceptance is catalogue-based, without live AI calls: anonymous
+frontend HTML/catalogue and secure cookie, no retired API docs on frontend, backend
+Vercel protection plus bearer/visitor rejection. See the
+[bounded release checks](production-release-runbook.md) and run
+`python -m pytest tests/test_production_release.py` for mocked operator guards.
+
 CI regression checks: run `python -m pytest tests/test_frontend_bypass_recovery.py
 tests/test_vercel_deployment_script.py tests/test_preview_completion_controls.py`.
 They cover fresh checkouts, preserved evidence, committed/patched source and

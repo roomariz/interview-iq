@@ -1,5 +1,8 @@
 # InterviewIQ user manual
 
+Public Production release is prepared but not yet approved. See the
+[readiness report](production-readiness-report.md) for access and provider costs.
+
 Local CI regression checks use synthetic data and leave the hosted Preview unchanged.
 
 Protected Preview access and the latest deployment verification are recorded in

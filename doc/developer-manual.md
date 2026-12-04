@@ -1,5 +1,9 @@
 # Developer manual
 
+Production uses the separate approval-gated `scripts/release-production.ps1`.
+See [minimum configuration](production-readiness-report.md) and the
+[release/recovery runbook](production-release-runbook.md). Default mode is read-only.
+
 CI pins Node 24 in both jobs because deployment-guard tests invoke Node from
 backend pytest. Those tests create their ignored working-directory parent on fresh
 checkouts and use isolated Git/ESM fixtures, without frontend npm dependencies.
