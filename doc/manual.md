@@ -4,6 +4,8 @@ Public Production release is prepared but not yet approved. See the
 [readiness report](production-readiness-report.md) for access and provider costs.
 
 Local CI regression checks use synthetic data and leave the hosted Preview unchanged.
+Recovery-fixture cleanup handles hidden files on Windows and Linux; application
+behaviour and hosted deployments are unchanged by this test-only correction.
 
 Protected Preview access and the latest deployment verification are recorded in
 [frontend recovery results](frontend-bypass-recovery.md). Provider availability

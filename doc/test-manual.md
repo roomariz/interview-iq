@@ -10,6 +10,8 @@ CI regression checks: run `python -m pytest tests/test_frontend_bypass_recovery.
 tests/test_vercel_deployment_script.py tests/test_preview_completion_controls.py`.
 They cover fresh checkouts, preserved evidence, committed/patched source and
 file-URL loader paths containing spaces without requiring frontend node_modules.
+Both committed-source and reviewed-patch cases must reject the synthetic hidden
+`.env.local`, remove only that file with `-Force`, then validate the clean manifest.
 
 Dedicated-bypass regressions assert that server requests ignore the frontend's
 system token and incoming browser bypass headers. The recovery tests reject source

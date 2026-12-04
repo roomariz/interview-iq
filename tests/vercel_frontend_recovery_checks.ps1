@@ -46,8 +46,9 @@ Rejects { Assert-FrontendRecoveryContext $plan }
 # Restore the exact reviewed bytes after the deliberate tamper.
 Copy-Item -LiteralPath "$script:Root/web/lib/proxy.ts" -Destination $proxy -Force
 Set-Content "$Work/frontend/web/.env.local" 'synthetic-only'
+if ($IsWindows) { [IO.File]::SetAttributes("$Work/frontend/web/.env.local", [IO.FileAttributes]::Hidden) }
 Rejects { Assert-FrontendRecoveryContext $plan }
-Remove-Item -LiteralPath "$Work/frontend/web/.env.local"
+Remove-Item -LiteralPath "$Work/frontend/web/.env.local" -Force
 Assert-FrontendRecoveryContext $plan
 $script:State = @{ planHash = 'reviewed-run'; deployments = @{}; env = @{} }
 $script:Snapshot = @{ frontend = @{ envs = @() } }

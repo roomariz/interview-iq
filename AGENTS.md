@@ -212,6 +212,7 @@ PRD → Architecture → Features → Mockups
 | 2026-12-04 | security | Approved dedicated frontend Preview BACKEND_PROTECTION_BYPASS_SECRET using the existing backend token and exactly one frontend-only protected replacement; reuse verified backend, preserve credentials/Production/protection/evidence, no inference or paid resources; stop on a mandatory failure | User final frontend recovery scope |
 | 2026-12-04 | security | Fix pasted CI pytest failures with isolated local fixtures and Node 24 setup; retain deployment safeguards, existing evidence and hosted resources | User CI failure repair request |
 | 2026-12-04 | security | Prepare final public Production release read-only using accepted Preview and user-confirmed inference; plan/configuration/rollback and focused checks only; separate approval for deployment/settings/rotation/paid resources/additional inference | User Production readiness scope |
+| 2026-12-04 | security | Fix pasted Linux CI hidden-file cleanup failures in isolated recovery fixtures; preserve manifest rejection and hosted resources; commit locally without pushing | User CI failure follow-up during local commit |
 **Note:** MUST log any user correction or constraint in the table above.
 Categories: `architecture`, `security`, `UX`, `performance`
 

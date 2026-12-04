@@ -7,6 +7,9 @@ See [minimum configuration](production-readiness-report.md) and the
 CI pins Node 24 in both jobs because deployment-guard tests invoke Node from
 backend pytest. Those tests create their ignored working-directory parent on fresh
 checkouts and use isolated Git/ESM fixtures, without frontend npm dependencies.
+The frontend recovery fixture removes its synthetic `.env.local` with `-Force`:
+PowerShell treats dotfiles as hidden on Linux. Windows explicitly marks the fixture
+hidden too, so both source variants exercise the same cleanup requirement.
 
 Cross-project backend access uses server-only `BACKEND_PROTECTION_BYPASS_SECRET`.
 Vercel's automatic `VERCEL_AUTOMATION_BYPASS_SECRET` belongs to the current project.
