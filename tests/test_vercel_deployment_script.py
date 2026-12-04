@@ -31,7 +31,10 @@ def test_powershell_transport_contexts_secrets_recovery_and_inference_guards():
         assert len(validate((Path(work) / "visitor.txt").read_text().strip(), "b" * 64)) == 64
 
 
-@pytest.mark.parametrize("arguments", [["-Apply"], ["-Apply", "-Offline"], ["-PrepareSecrets", "-Offline"]])
+@pytest.mark.parametrize("arguments", [["-Apply"], ["-Apply", "-Offline"], ["-PrepareSecrets", "-Offline"],
+                                      ["-VerifyBackendOnly"],
+                                      ["-VerifyBackendOnly", "-ResumeBackendId", "dpl_Existing", "-Apply"],
+                                      ["-VerifyBackendOnly", "-ResumeBackendId", "dpl_Existing", "-PrepareSecrets"]])
 def test_invalid_execution_modes_stop_before_network_or_secrets(arguments):
     result = run_script([str(ROOT / "scripts/deploy-vercel.ps1"), *arguments])
     assert result.returncode == 1
@@ -48,6 +51,13 @@ def test_offline_dry_run_never_executes_cli_and_cannot_authorise_deployment():
         assert "No remote changes" in result.stdout
         assert '"hostedVerified": false' in (Path(work) / "plan.json").read_text()
         assert not (Path(work) / "receipt.json").exists()
+
+
+def test_safe_status_categories_and_existing_backend_only_recovery():
+    with tempfile.TemporaryDirectory(prefix="vercel-recovery-", dir=ROOT / ".verification-local") as work:
+        result = run_script([str(ROOT / "tests/vercel_recovery_checks.ps1"), "-Root", str(ROOT), "-Work", work])
+        assert result.returncode == 0, result.stdout + result.stderr
+        assert "safe diagnostic/recovery assertions" in result.stdout
 
 
 def test_online_plan_and_approval_fail_closed_with_synthetic_cli():

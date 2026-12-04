@@ -1,5 +1,16 @@
 # InterviewIQ user manual
 
+Protected Preview access and the latest deployment verification are recorded in
+[frontend recovery results](frontend-bypass-recovery.md). Provider availability
+checks do not establish that a real provider key can perform inference.
+
+If the hosted service fails verification, operators can recheck the existing
+backend Preview without deploying again. An authentication failure does not
+establish a problem with your personal provider key; deployment credentials
+are checked separately before provider access.
+Deployment configuration updates take effect on new deployments. Operators
+must verify the deployed version before asking users to re-enter provider keys.
+
 Open the Next.js application and select Start Setup. Choose the role,
 difficulty, interviewer persona and response style. Optionally paste CV and
 job-description text. Start Interview generates one adaptive question at a time.

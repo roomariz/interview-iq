@@ -1,5 +1,29 @@
 # Developer manual
 
+Cross-project backend access uses server-only `BACKEND_PROTECTION_BYPASS_SECRET`.
+Vercel's automatic `VERCEL_AUTOMATION_BYPASS_SECRET` belongs to the current project.
+`scripts/recover-vercel-frontend.ps1` prepares a frontend-only manifest/approval plan,
+reuses verified backend evidence and creates only the dedicated Preview variable.
+It binds the committed base, allow-listed frontend patch, staged file hashes and
+operator code; it never commits, pushes or redeploys the backend. See
+[the recovery record](frontend-bypass-recovery.md) for commands and results.
+
+The approved signing recovery uses `-RotateVisitorSigningKey` with a fresh reviewed
+plan, DPAPI backup and operation receipts. `-SourceDirectory` must name a registered
+clean worktree; the plan separately binds the operator code. See
+[Preview completion results](preview-completion-results.md). No repeated deployment
+is permitted after an uncertain launch; recover the recorded deployment ID.
+
+For an interrupted backend Preview, use `-VerifyBackendOnly -ResumeBackendId`
+with `scripts/deploy-vercel.ps1` and the existing state directory. This read-only
+recovery path preserves the plan/receipt and bypasses all deployment/configuration
+mutations. Error diagnostics expose only HTTP status and allow-listed category;
+they do not print upstream messages or assume a secret mismatch. See
+[the deployment guide](vercel-frontend.md) for the exact command and limits.
+Resume also checks credential-update timestamps against deployment creation;
+stale snapshots require a separately approved new Preview. The bounded
+[diagnostic result](bearer-diagnostic-preview.md) confirms this failure mode.
+
 InterviewIQ has two independently deployable applications: the Next.js frontend
 in `web/` and the FastAPI backend at `api.index:app`. Python requires 3.12;
 Node.js is pinned to 24.x. The browser calls the same-origin Next.js server

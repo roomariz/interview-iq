@@ -41,7 +41,7 @@ export default async function browserServers() {
   const owned: OwnedServer[] = [];
   const environment = { ...process.env, NEXT_TELEMETRY_DISABLED: "1",
     BACKEND_API_URL: "http://127.0.0.1:8001", BACKEND_API_SECRET: "local-test-auth-".repeat(3),
-    BACKEND_VISITOR_SIGNING_KEY: "local-test-signing-".repeat(3), VERCEL_AUTOMATION_BYPASS_SECRET: "" };
+    BACKEND_VISITOR_SIGNING_KEY: "local-test-signing-".repeat(3), BACKEND_PROTECTION_BYPASS_SECRET: "" };
   const teardown = async () => {
     const results = await Promise.allSettled(owned.reverse().map(server => stopOwnedServer(server)));
     const failures = results.filter((r): r is PromiseRejectedResult => r.status === "rejected");
@@ -52,7 +52,7 @@ export default async function browserServers() {
     const localPython = resolve(process.platform === "win32" ? "../.venv/Scripts/python.exe" : "../.venv/bin/python");
     const python = spawn(process.env.PYTHON || (existsSync(localPython) ? localPython : "python"), ["-m", "tests.browser_fastapi"], {
       cwd: resolve(".."), windowsHide: true, stdio: ["pipe", "pipe", "inherit"],
-      env: { ...environment, BROWSER_API_TRACE: resolve("../.verification-local/cleanup/acceptance/fastapi-browser.jsonl") },
+      env: { ...environment, BROWSER_API_TRACE: process.env.BROWSER_API_TRACE || resolve("../.verification-local/cleanup/acceptance/fastapi-browser.jsonl") },
     });
     const pythonExit = once(python, "exit").then(([code]) => code as number | null);
     owned.push({ child: python, exited: pythonExit, port: 8002, shutdown: () => python.stdin!.end("shutdown\n") });

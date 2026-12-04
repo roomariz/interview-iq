@@ -1,5 +1,17 @@
 # Manual UI verification
 
+Dedicated-bypass regressions assert that server requests ignore the frontend's
+system token and incoming browser bypass headers. The recovery tests reject source
+tampering, non-Preview targets, ambiguous secret writes and duplicate deployments.
+The public-asset scan and hosted browser probe check private credential exclusion.
+Local browser traces use a fresh evidence path, preserving prior accepted results.
+See [frontend recovery results](frontend-bypass-recovery.md).
+
+The bounded hosted completion probe checks real protected HTML, provider catalogue
+and visitor cookies, then intercepts all inference routes with synthetic responses.
+Redis controls use the existing service and isolated expiring verification keys.
+No live provider request is needed; see [results](preview-completion-results.md).
+
 Use synthetic inputs and a mocked backend only. Do not enter provider credentials.
 
 Hosted preparation checks: `tests/test_hosted_provider_selection.py` verifies
@@ -15,6 +27,16 @@ mock deployment receipts and no external networking. They check dry-run mutation
 guards, Preview-only contexts, write-only secret preservation, DPAPI, interruption
 recovery, idempotency, protected catalogue verification and inference exclusion.
 Online dry-run inspects metadata only; hosted Apply needs separate explicit approval.
+
+Backend-only recovery regressions use `tests/vercel_recovery_checks.ps1` through
+the same pytest module. Verify exact safe status/category output, rejection of
+malicious/oversized/non-JSON error content, preserved evidence, matching deployment
+identity and the absence of all deployment/configuration/secret writes. Hosted
+401/unauthorised must be distinguished from 401/visitor_identity and 503/rate_service.
+Recovery tests also verify that a credential update after deployment creation
+blocks stale reuse before any catalogue request. The temporary bearer logging
+was tested in isolation and removed locally after the approved investigation;
+see [the recorded results](bearer-diagnostic-preview.md).
 
 1. Start the Next.js app and verify welcome and setup on desktop and mobile.
 2. Enter optional CV/JD text, select settings and start the interview.

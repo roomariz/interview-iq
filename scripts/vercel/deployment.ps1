@@ -66,6 +66,18 @@ function Assert-PreviewDeployment($Deployment, [string]$Role) {
     if ($Deployment.url -notmatch '^[a-zA-Z0-9-]+\.vercel\.app$') { throw 'Unexpected deployment hostname.' }
 }
 
+function Assert-BackendCredentialSnapshot($Deployment) {
+    $created = [long]$Deployment.createdAt
+    if ($created -le 0) { throw '[Blocked] Existing backend deployment creation time is unavailable.' }
+    $metadata = Invoke-VercelApi "/v10/projects/$($script:Projects.backend.id)/env"
+    foreach ($variable in $metadata.envs) {
+        if ($variable.key -in @('BACKEND_API_SECRET', 'BACKEND_VISITOR_SIGNING_KEY') -and
+            'preview' -in $variable.target -and !$variable['gitBranch'] -and [long]$variable.updatedAt -gt $created) {
+            throw "[Blocked] Existing backend Preview predates the $($variable.key) update. It retains its earlier environment snapshot; a new Preview requires separate approval."
+        }
+    }
+}
+
 function Publish-Preview([string]$Role, [string]$ResumeId) {
     if (!$script:ApplyAllowed) { throw 'Deployment is disabled in dry-run mode.' }
     $saved = $script:State.deployments[$Role]
@@ -73,17 +85,22 @@ function Publish-Preview([string]$Role, [string]$ResumeId) {
     if ($ResumeId) {
         $deployment = Invoke-VercelApi "/v13/deployments/$ResumeId"
         Assert-PreviewDeployment $deployment $Role
+        if ($Role -eq 'backend') { Assert-BackendCredentialSnapshot $deployment }
     } else {
         if ($saved -and $saved['pending']) { throw "[Blocked] Prior $Role launch is uncertain. Inspect existing deployments and supply -Resume${Role}Id; no duplicate will be launched." }
         $context = New-ProjectContext $Role
         $script:State.deployments[$Role] = @{ pending = $true }
         Save-Json $script:State $script:StateFile
         $config = if ($Role -eq 'frontend') { "$context/web/vercel.json" } else { "$context/vercel.json" }
-        $url = Invoke-Vercel @('deploy', '--cwd', $context, '--local-config', $config, '--environment=preview',
+        $null = Invoke-Vercel @('deploy', '--cwd', $context, '--local-config', $config, '--environment=preview',
             '--scope', $script:Projects.scope, '--yes', '--meta', "interviewiqRun=$($script:State.planHash)",
             '--meta', "interviewiqRole=$Role") '' $script:Projects[$Role].id 900
-        if ($url -notmatch '^https://[a-zA-Z0-9-]+\.vercel\.app$') { throw '[Blocked] No valid deployment receipt; inspect before retrying.' }
-        $deployment = Invoke-VercelApi "/v13/deployments/$(([Uri]$url).Host)"
+        $list = Invoke-VercelApi "/v6/deployments?projectId=$($script:Projects[$Role].id)&limit=10"
+        $matches = @($list.deployments | Where-Object {
+            $_['meta'] -and $_['meta']['interviewiqRun'] -eq $script:State.planHash -and $_['meta']['interviewiqRole'] -eq $Role
+        })
+        if ($matches.Count -ne 1) { throw '[Blocked] Deployment receipt is uncertain; inspect the saved attempt without deploying again.' }
+        $deployment = Invoke-VercelApi "/v13/deployments/$($matches[0].uid)"
         Assert-PreviewDeployment $deployment $Role
     }
     $script:State.deployments[$Role] = @{ id = $deployment.id; origin = "https://$($deployment.url)"; pending = $false }

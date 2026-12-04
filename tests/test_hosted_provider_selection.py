@@ -81,12 +81,20 @@ def test_hosted_requests_need_personal_selection_auth_identity_and_redis(hosted,
         assert response.status_code == 200
         assert response.json()["model"] == body["model"]
         assert key not in response.text and key not in caplog.text
-        assert client.post("/api/interview/context", json=body,
-                           headers={**selected, "Authorization": "Bearer wrong"}).status_code == 401
-        assert client.post("/api/interview/context", json=body,
-                           headers={**selected, "X-Interview-Visitor": "forged"}).status_code == 401
+        before_rejections = ingress.await_count
+        rejected_auth = client.post("/api/interview/context", json=body,
+                                    headers={**selected, "Authorization": "Bearer wrong"})
+        assert rejected_auth.status_code == 401
+        assert rejected_auth.json()["error"]["code"] == "unauthorised"
+        rejected_visitor = client.post("/api/interview/context", json=body,
+                                       headers={**selected, "X-Interview-Visitor": "forged"})
+        assert rejected_visitor.status_code == 401
+        assert rejected_visitor.json()["error"]["code"] == "visitor_identity"
+        assert ingress.await_count == before_rejections
         ingress.return_value = 10
         assert client.post("/api/interview/context", json=body, headers=selected).status_code == 429
         ingress.side_effect = RuntimeError("Redis unavailable")
-        assert client.post("/api/interview/context", json=body, headers=selected).status_code == 503
+        redis_failure = client.post("/api/interview/context", json=body, headers=selected)
+        assert redis_failure.status_code == 503
+        assert redis_failure.json()["error"]["code"] == "rate_service"
     assert acquire.await_count == finish.await_count == 4

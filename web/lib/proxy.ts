@@ -17,8 +17,8 @@ export function backendConfig(env: Record<string, string | undefined> = process.
   const secret = env.BACKEND_API_SECRET || "";
   const signingKey = env.BACKEND_VISITOR_SIGNING_KEY || "";
   if (Buffer.byteLength(secret) < 32 || Buffer.byteLength(signingKey) < 32 || secret === signingKey) throw new Error("Invalid secrets");
-  const bypass = env.VERCEL_AUTOMATION_BYPASS_SECRET || "";
-  if (!local && !bypass) throw new Error("Protection bypass missing");
+  const bypass = env.BACKEND_PROTECTION_BYPASS_SECRET || "";
+  if (!local && !/^[\x21-\x7e]{1,512}$/.test(bypass)) throw new Error("Backend protection bypass missing or invalid");
   const allowApiKey = local || trustedRemote && env.BACKEND_ALLOW_SESSION_API_KEYS === "true";
   return { url: url.origin, secret, signingKey, bypass, allowApiKey };
 }

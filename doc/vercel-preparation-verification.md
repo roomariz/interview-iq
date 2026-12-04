@@ -1,5 +1,10 @@
 # Vercel preparation verification — 3 December 2026
 
+Completed protected frontend recovery: [frontend bypass results](frontend-bypass-recovery.md).
+
+The subsequent one-deployment investigation establishes the stale bearer-secret
+snapshot and separate signing gate: [confirmed diagnostic results](bearer-diagnostic-preview.md).
+
 Local changes only. Frontend remains in `web/`; FastAPI remains at repository root.
 No deployment, push, commit, credential installation, live inference or resource
 creation occurred. Settings and exact environment blocks are in
@@ -155,3 +160,83 @@ Existing optional hosted Sensitive values were not retrieved and remain
 configuration. Real Linux packaging, corrected protected hosted routing/cookies,
 actual Redis quotas/leases and model availability remain hosted release gates.
 The Apply path was verified with synthetic transports, not executed remotely.
+
+## Interrupted backend Preview recovery — 4 December 2026
+
+The operator subsequently corrected frontend settings and launched the existing
+backend Preview. This recovery task made no project/environment writes, secret
+changes, deployments, Production changes or inference requests. Earlier successful
+configuration changes and all original deployment evidence remain preserved.
+
+Receipt `.verification-local/vercel/receipt.json` identifies backend
+`dpl_AM2Jy8Y9hpkHhoCBqk5PAkaQjaTK`, pending=false, with approval/run hash
+`992fbd3f8e4e92b65a3ad087c13fe5a699d7631b3968b7c0dc7ee2229f9f5d18`.
+Read-only deployment metadata confirms the expected backend project/owner,
+READY Preview, FastAPI, fra1 and matching run/role metadata. Its hostname prefix
+does not establish project ownership; the actual project ID matches the receipt.
+
+| Recovery evidence/check | Exit/result |
+|---|---|
+| GET existing deployment and relevant environment metadata | 0; correct project/scope, auth/signing declared, Preview-only/no branch overrides |
+| One PowerShell authenticated catalogue request | HTTP 401, error.code=unauthorised |
+| Two httpx requests using the same protected values with lower/title-case headers | Both HTTP 401, unauthorised |
+| Existing deployment runtime logs through scoped CLI | 0; request_complete events with status_code=401 |
+| Backend-only recovery command below | Exit 1; existing identity recovered, health/rejection checks pass, catalogue 401/unauthorised |
+| Deployment-script pytest module | 10 passed; includes safe diagnostics, read-only recovery, state preservation and mode guards |
+| Hosted security/identity pytest modules | 12 passed; two existing dependency warnings |
+| Targeted Ruff / git diff --check / changed-file lengths | Passed |
+| Original receipt, plan and DPAPI input hashes before/after recovery | Byte-for-byte unchanged |
+
+The connector logs API returned 403. CLI fallback first rejected a 1h window as
+outside retention; the narrowed 15m window returned runtime events. Only safe
+event classifications were retained, without raw sensitive log content.
+Ignored evidence files are `.verification-local/backend-recovery-*.json` and
+`backend-recovery-*.txt`. No headers, tokens or response messages were printed.
+
+Confirmed failure boundary: `api/security.py` returns unauthorised when the
+received bearer bytes do not equal its configured expected value. This precedes
+visitor validation, ingress Redis throttling and admission. Backend configuration
+validation has already passed. The catalogue did not reach signing, Redis or a
+provider, so no signing/Redis defect is demonstrated by this failure.
+
+**[Unverified]** The exact cause of the bearer disagreement is not observable in
+the private logs: they intentionally contain no headers or secret values. Hosted
+Sensitive values are write-only. Protected auth input matches the local backend
+configuration, but that does not prove equality with the deployed value. Matching
+results across clients provide no evidence for a PowerShell-only defect; they do
+not independently prove which hosted/input value is wrong or rule out ingress
+header handling. No authentication/security change was justified locally.
+
+Confirmed local diagnostic defects were corrected: the old exception discarded
+status/category and suggested a secret mismatch without evidence. It now emits
+only an HTTP number and fixed allow-listed category, including safe fallbacks for
+malformed/oversized/non-JSON output. Added VerifyBackendOnly mode verifies the
+original plan/receipt and reuses the existing deployment without calling variable
+synchronisation, project mutation, secret generation or Publish-Preview. Tests
+block all such calls and preserve both successful and failed recovery evidence.
+
+Exact safe recovery command (already executed; currently exits 1 at catalogue):
+
+```powershell
+pwsh -File scripts/deploy-vercel.ps1 -VerifyBackendOnly -ResumeBackendId dpl_AM2Jy8Y9hpkHhoCBqk5PAkaQjaTK
+```
+
+**[Blocked]** Existing deployment identity is resumable; authenticated catalogue
+verification remains blocked. Reconcile the original backend Preview bearer
+credential from its trusted operator source with the existing protected input.
+Do not regenerate it, change environment variables or rerun Apply blindly. If
+the original cannot be verified, further credential/configuration/instrumentation
+changes or a replacement deployment require separate explicit approval. Visitor
+signing and real Redis readiness remain unverified until authentication succeeds.
+
+Follow-up: the operator entered the original credential through a masked prompt,
+compared it in memory and reported `Matches saved bearer input: True`; the request
+still returned 401/unauthorised. This rules out a difference between the entered
+original and saved input, not a difference in the deployed expected value or
+ingress behaviour. Do not ask the operator to replace the saved file on this evidence.
+Read-only metadata confirms exactly one matching Preview record, no custom
+environment assignment, type=sensitive/visibility=secret, decrypted=false and no
+comparison fingerprint. No value was printed or persisted. Published runtime
+0.26.0 was inspected without installation; this did not establish a header defect
+in the existing deployment, whose runtime version was not identified in available
+build records. No additional application requests or remote writes were made.

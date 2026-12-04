@@ -15,7 +15,7 @@ const submission = { question: question(1), answer };
 
 test("protected Preview bypass and authentication exist only in server headers", async () => {
   for (const protectedPreview of [false, true]) {
-    const config = protectedPreview ? { ...env, BACKEND_API_URL: mockBackend, VERCEL_AUTOMATION_BYPASS_SECRET: "synthetic-bypass" } : env;
+    const config = protectedPreview ? { ...env, BACKEND_API_URL: mockBackend, BACKEND_PROTECTION_BYPASS_SECRET: "synthetic-bypass" } : env;
     const result = await proxyInterview(request(submission), "evaluate", "", config, (async (url, init) => {
       const headers = init!.headers as Record<string, string>;
       assert.equal(headers.Authorization, `Bearer ${env.BACKEND_API_SECRET}`);

@@ -15,7 +15,7 @@ test("real session reports omit mock disclaimers; mock sessions keep them", () =
 
 test("the existing protected mocked destination cannot claim live mode", async () => {
   const env = { BACKEND_API_URL: mockBackend, BACKEND_API_SECRET: "synthetic-auth-".repeat(3),
-    BACKEND_VISITOR_SIGNING_KEY: "synthetic-signing-".repeat(3), VERCEL_AUTOMATION_BYPASS_SECRET: "synthetic" };
+    BACKEND_VISITOR_SIGNING_KEY: "synthetic-signing-".repeat(3), BACKEND_PROTECTION_BYPASS_SECRET: "synthetic" };
   const request = new Request("http://localhost:3000/api/interview/context", { method: "POST",
     headers: { origin: "http://localhost:3000", "content-type": "application/json" }, body: JSON.stringify({ role: "Engineer" }) });
   const result = await proxyInterview(request, "context", "", env,

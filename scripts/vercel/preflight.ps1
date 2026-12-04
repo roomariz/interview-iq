@@ -77,7 +77,7 @@ function New-DeploymentPlan($Snapshot) {
             }
         }
         $secretKeys = if ($role -eq 'backend') { @('BACKEND_API_SECRET', 'BACKEND_VISITOR_SIGNING_KEY', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN') }
-                      else { @('BACKEND_API_SECRET', 'BACKEND_VISITOR_SIGNING_KEY', 'VERCEL_AUTOMATION_BYPASS_SECRET') }
+                      else { @('BACKEND_API_SECRET', 'BACKEND_VISITOR_SIGNING_KEY', 'BACKEND_PROTECTION_BYPASS_SECRET') }
         $preserve = @(); $add = @()
         foreach ($key in $secretKeys) {
             $existing = @(if ($Snapshot) { $Snapshot[$role].envs | Where-Object { $_.key -eq $key -and 'preview' -in $_.target } })

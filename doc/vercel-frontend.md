@@ -1,5 +1,10 @@
 # Vercel monorepo deployment
 
+Latest frontend-only recovery: [dedicated bypass results](frontend-bypass-recovery.md).
+The earlier 401/request_failed and verified backend are preserved in
+[the prior record](preview-completion-results.md). Use the frontend-only recovery
+workflow for this correction; keep the two-application workflow for separate approvals.
+
 Use existing `interviewiq-api` (repository root) and `interviewiq` (`web/`) under
 personal Hobby owner `roomas-projects`. This guide prepares an approval-gated
 Preview workflow. Preserve existing Production deployments/bootstrap and
@@ -66,7 +71,8 @@ credentials. The script manages the following; users do not enter model defaults
 | BACKEND_RATE_NAMESPACE | interviewiq-personal-preview | Absent | Mandatory isolation from demonstrations; script sets |
 | BACKEND_API_URL | Absent | Exact new protected backend Preview origin | Mandatory routing; script captures, no trailing slash |
 | BACKEND_TRUSTED_ORIGIN | Absent | Same exact origin | Mandatory credential-destination boundary; script sets |
-| VERCEL_AUTOMATION_BYPASS_SECRET | Not manually installed | Backend project's existing bypass secret | Mandatory protection credential; supplied securely |
+| BACKEND_PROTECTION_BYPASS_SECRET | Absent | Backend project's existing bypass secret | Mandatory server-only cross-project protection credential |
+| VERCEL_AUTOMATION_BYPASS_SECRET | Own system value | Own system value | Managed by Vercel; never use for cross-project backend access |
 
 No shared AI provider keys are required or allowed on this personal-key Preview.
 The user selects provider/model and enters the personal API key through Setup.
@@ -144,6 +150,8 @@ Inputs are stored as Windows DPAPI SecureStrings in ignored
 Supply originals for existing backend auth/signing values, the approved Redis
 URL/token, and both projects' existing protection bypass secrets. The frontend's
 own bypass input is used only for verification, never installed in the backend.
+Legacy DPAPI inputs labelled the backend token `VERCEL_AUTOMATION_BYPASS_SECRET`;
+the loader maps that label without rewriting inputs. New inputs use the dedicated name.
 Vercel [Secrets are write-only](https://vercel.com/docs/environment-variables/sensitive-environment-variables).
 They cannot be recovered automatically; if originals are unavailable, stop for
 separately approved rotation. Existing remote secret records are never overwritten.
@@ -173,6 +181,26 @@ They admit at most two catalogue requests per run; no question/evaluation/provid
 inference or full interview workflow is executed. No bypass cookie is installed.
 
 ## Recovery, troubleshooting and remaining gates
+
+For diagnosis without any environment writes, project changes or deployments:
+
+```powershell
+pwsh -File scripts/deploy-vercel.ps1 -VerifyBackendOnly -ResumeBackendId dpl_AM2Jy8Y9hpkHhoCBqk5PAkaQjaTK
+```
+
+This mode validates the original plan/receipt and existing deployment metadata,
+checks unchanged Production identities/protection and reuses protected inputs.
+It never calls Apply, Publish-Preview or variable synchronisation, and does not
+rewrite the plan/receipt. Local diagnostic edits need no new deployment approval.
+HTTP failures report only a numeric status and allow-listed category. For example,
+401/unauthorised precedes visitor validation and Redis; 401/visitor_identity is a
+signing rejection, while 503/rate_service identifies the Redis-control boundary.
+Resume now rejects a backend whose credential update timestamps postdate its
+creation. Existing deployment environments are immutable snapshots. See
+[the confirmed bearer investigation](bearer-diagnostic-preview.md) for the actual
+timeline, diagnostic deployment and separate signing-key approval gate.
+Do not infer which write-only secret is wrong from a generic 401 alone. See the
+[recovery evidence](vercel-preparation-verification.md) for confirmed findings and limits.
 
 Keep plan.json, receipt.json and protected inputs private. Re-running the same
 approved plan reuses verified deployment IDs and skips completed variable writes.

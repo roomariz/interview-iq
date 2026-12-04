@@ -5,7 +5,7 @@ $script:Root = $Root
 $script:StateRoot = $Work
 $script:StateFile = "$Work/receipt.json"
 $script:ApplyAllowed = $false
-foreach ($helper in @('transport', 'preflight', 'secrets', 'deployment', 'verify')) { . "$Root/scripts/vercel/$helper.ps1" }
+foreach ($helper in @('transport', 'preflight', 'secrets', 'deployment', 'verify', 'rotation')) { . "$Root/scripts/vercel/$helper.ps1" }
 $script:Projects = Get-Content "$Root/scripts/vercel/projects.json" -Raw | ConvertFrom-Json -AsHashtable
 $script:Checks = 0
 function Check([bool]$Condition, [string]$Message) {
@@ -45,6 +45,8 @@ $script:ApiCalls = [Collections.Generic.List[object]]::new()
 function Invoke-VercelApi([string]$Path, [string]$Method = 'GET', $Body = $null) {
     $script:ApiCalls.Add(@{ path = $Path; method = $Method; body = $Body })
     if ($Path -like '/v13/deployments/*') { return $script:Deployment }
+    if ($Path -like '/v6/deployments?*') { return @{ deployments = @(@{ uid = 'old-without-meta' }, @{ uid = 'old-other-meta'; meta = @{} }, @{ uid = $script:Deployment.id; meta = $script:Deployment.meta }) } }
+    if ($Path -like '/v10/projects/*/env') { return @{ envs = @() } }
     return @{}
 }
 $script:Snapshot = @{ backend = @{ envs = @(); settings = $script:Projects.backend.settings.Clone() };
@@ -87,7 +89,7 @@ Check ($script:ApiCalls.Count -eq 1) 'Uncertain launch never creates a duplicate
 
 $script:DeployCalls = [Collections.Generic.List[object]]::new()
 $script:Deployment = @{ projectId = $script:Projects.backend.id; ownerId = $script:Projects.teamId;
-    id = 'dpl_SyntheticBackend'; target = $null; readyState = 'READY'; url = 'synthetic-backend.vercel.app';
+    id = 'dpl_SyntheticBackend'; createdAt = 100; target = $null; readyState = 'READY'; url = 'synthetic-backend.vercel.app';
     meta = @{ interviewiqRun = $script:State.planHash; interviewiqRole = 'backend' };
     projectSettings = @{ framework = 'fastapi' }; regions = @('fra1') }
 Assert-PreviewDeployment $script:Deployment 'backend'
@@ -121,7 +123,7 @@ Check ($script:DeployCalls.Count -eq 1) 'Completed receipt is idempotent and lau
 
 $plain = @{ BACKEND_API_SECRET = 'a' * 64; BACKEND_VISITOR_SIGNING_KEY = 'b' * 64;
     UPSTASH_REDIS_REST_URL = 'https://synthetic.upstash.io'; UPSTASH_REDIS_REST_TOKEN = 'synthetic-redis';
-    VERCEL_AUTOMATION_BYPASS_SECRET = 'synthetic-backend-bypass'; FRONTEND_PROTECTION_BYPASS_SECRET = 'synthetic-front-bypass' }
+    BACKEND_PROTECTION_BYPASS_SECRET = 'synthetic-backend-bypass'; FRONTEND_PROTECTION_BYPASS_SECRET = 'synthetic-front-bypass' }
 if ($IsWindows) {
     $protected = @{}
     foreach ($key in $plain.Keys) { $protected[$key] = ConvertTo-SecureString $plain[$key] -AsPlainText -Force }
@@ -130,6 +132,26 @@ if ($IsWindows) {
     $read = Read-SecretInputs $secretFile
     Check ($read.BACKEND_API_SECRET -ceq $plain.BACKEND_API_SECRET) 'DPAPI original secret round-trip.'
     Check (!(Get-Content $secretFile -Raw).Contains($plain.UPSTASH_REDIS_REST_TOKEN)) 'No plaintext persisted secret.'
+    $script:Snapshot.frontend.envs = @()
+    $script:Snapshot.backend.envs = @(@{ id = 'signing'; key = 'BACKEND_VISITOR_SIGNING_KEY'; target = @('preview'); gitBranch = $null })
+    $script:ApiCalls.Clear()
+    Invoke-ApprovedSigningRotation $secretFile
+    $rotated = Read-SecretInputs $secretFile
+    Check ($rotated.BACKEND_VISITOR_SIGNING_KEY -cmatch '^[A-F0-9]{64}$') 'Signing rotation uses 32 random bytes.'
+    Check ($rotated.BACKEND_VISITOR_SIGNING_KEY -cne $plain.BACKEND_VISITOR_SIGNING_KEY) 'Signing value changed.'
+    foreach ($key in $plain.Keys) {
+        if ($key -ne 'BACKEND_VISITOR_SIGNING_KEY') { Check ($rotated[$key] -ceq $plain[$key]) 'Unrelated credential preserved.' }
+    }
+    Check ($script:ApiCalls.Count -eq 2) 'Exactly two scoped signing changes.'
+    Check ($script:ApiCalls[0].method -eq 'PATCH' -and $script:ApiCalls[1].method -eq 'POST') 'Existing signing updated; missing signing added.'
+    Check ($script:ApiCalls[0].body.value -ceq $script:ApiCalls[1].body.value) 'Identical signing value synchronised.'
+    Check (!(Get-Content $script:StateFile -Raw).Contains($rotated.BACKEND_VISITOR_SIGNING_KEY)) 'Receipt contains no secret or fingerprint.'
+    $beforeRotation = (Get-FileHash $secretFile).Hash
+    Invoke-ApprovedSigningRotation $secretFile
+    Check ($script:ApiCalls.Count -eq 2 -and (Get-FileHash $secretFile).Hash -ceq $beforeRotation) 'Completed rotation does not regenerate or resend.'
+    $script:State.rotation['rotation-backend'] = 'pending'
+    Rejects { Invoke-ApprovedSigningRotation $secretFile }
+    Check ($script:ApiCalls.Count -eq 2) 'Uncertain rotation never retries a write.'
     $protected.BACKEND_VISITOR_SIGNING_KEY = $protected.BACKEND_API_SECRET
     $protected | Export-Clixml -LiteralPath $secretFile
     Rejects { Read-SecretInputs $secretFile }
@@ -142,7 +164,7 @@ function Invoke-PrivateCheck($Origin, $Path, $Method, $Headers, $Body = '') {
     $script:HttpCalls.Add("$Method $Path")
     if ($Path -eq '/') { return @{ StatusCode = 200; Headers = @{ 'Content-Type' = 'text/html' }; Content = '<html>InterviewIQ</html>' } }
     if ($Path -eq '/api/health') { return @{ StatusCode = 200; Content = '{"status":"ok"}' } }
-    if (!$Headers.ContainsKey('Authorization') -and !$Headers.ContainsKey('Origin')) { return @{ StatusCode = 401 } }
+    if (!$Headers.ContainsKey('Authorization') -and !$Headers.ContainsKey('Origin')) { return @{ StatusCode = 401; Content = '{"error":{"code":"unauthorised"}}' } }
     return @{ StatusCode = 200; Content = '{"mock_mode":false,"allow_api_key":true,"api_key_required":true,"providers":[{}]}';
         Headers = @{ 'Set-Cookie' = 'interviewiq_visitor=opaque; HttpOnly; Secure; SameSite=Strict' } }
 }
