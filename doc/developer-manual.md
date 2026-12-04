@@ -1,5 +1,9 @@
 # Developer manual
 
+CI pins Node 24 in both jobs because deployment-guard tests invoke Node from
+backend pytest. Those tests create their ignored working-directory parent on fresh
+checkouts and use isolated Git/ESM fixtures, without frontend npm dependencies.
+
 Cross-project backend access uses server-only `BACKEND_PROTECTION_BYPASS_SECRET`.
 Vercel's automatic `VERCEL_AUTOMATION_BYPASS_SECRET` belongs to the current project.
 `scripts/recover-vercel-frontend.ps1` prepares a frontend-only manifest/approval plan,

@@ -1,4 +1,4 @@
-param([string]$Root, [string]$Work)
+param([string]$Root, [string]$Work, [switch]$DirtySource)
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3
 $script:Root = $Root
@@ -19,10 +19,24 @@ foreach ($file in @("$Root/scripts/recover-vercel-frontend.ps1", "$Root/scripts/
     $null = [Management.Automation.Language.Parser]::ParseFile($file, [ref]$tokens, [ref]$errors)
     Check ($errors.Count -eq 0) 'Recovery PowerShell syntax.'
 }
+# A synthetic repository makes committed and patched source independent of this checkout.
+$script:Root = "$Work/source-fixture"
+New-Item -ItemType Directory -Path "$script:Root/web/lib", "$script:Root/api" -Force | Out-Null
+Set-Content "$script:Root/web/lib/proxy.ts" 'export const fixture = "committed";'
+Set-Content "$script:Root/web/.env.example" 'BACKEND_PROTECTION_BYPASS_SECRET='
+Set-Content "$script:Root/web/vercel.json" '{"framework":"nextjs"}'
+Set-Content "$script:Root/api/index.py" '# Synthetic backend must not enter frontend archive.'
+& git -C $script:Root init --quiet
+if ($LASTEXITCODE -ne 0) { throw 'Fixture Git initialisation failed.' }
+& git -C $script:Root add --all
+if ($LASTEXITCODE -ne 0) { throw 'Fixture Git staging failed.' }
+& git -C $script:Root -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false -c "core.hooksPath=$Work/no-hooks" commit --quiet -m fixture
+if ($LASTEXITCODE -ne 0) { throw 'Fixture Git snapshot failed.' }
+if ($DirtySource) { Set-Content "$script:Root/web/lib/proxy.ts" 'export const fixture = "reviewed patch";' }
 $source = New-FrontendRecoveryContext
 $plan = @{ source = $source; sourceHash = Get-Digest ($source.manifest | ConvertTo-Json -Depth 5 -Compress) }
 Assert-FrontendRecoveryContext $plan
-Check ($source.changedFiles -contains 'web/lib/proxy.ts') 'Reviewed correction included in source manifest.'
+Check (($source.changedFiles -contains 'web/lib/proxy.ts') -eq [bool]$DirtySource) 'Committed source and reviewed patches both have correct manifests.'
 Check (!(Test-Path "$Work/frontend/api") -and !(Test-Path "$Work/frontend/web/.env.local")) 'Only frontend source; no local secrets.'
 $proxy = "$Work/frontend/web/lib/proxy.ts"
 $original = Get-Content $proxy -Raw
@@ -30,7 +44,7 @@ Add-Content $proxy 'unreviewed'
 Rejects { Assert-FrontendRecoveryContext $plan }
 [IO.File]::WriteAllText($proxy, $original.TrimEnd("`r", "`n") + "`n")
 # Restore the exact reviewed bytes after the deliberate tamper.
-Copy-Item -LiteralPath "$Root/web/lib/proxy.ts" -Destination $proxy -Force
+Copy-Item -LiteralPath "$script:Root/web/lib/proxy.ts" -Destination $proxy -Force
 Set-Content "$Work/frontend/web/.env.local" 'synthetic-only'
 Rejects { Assert-FrontendRecoveryContext $plan }
 Remove-Item -LiteralPath "$Work/frontend/web/.env.local"

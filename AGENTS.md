@@ -210,6 +210,7 @@ PRD → Architecture → Features → Mockups
 | 2026-12-04 | security | Operator has no original backend Preview visitor-signing key; diagnostic bearer auth succeeds after earlier API-secret update, but visitor_identity remains blocked; signing-key rotation and any further deployment require separate approval | User signing-key availability and confirmed gate |
 | 2026-12-04 | security | Approved signing-key-only Preview rotation, one clean backend and conditional frontend Preview on existing personal Hobby projects; preserve all other credentials/evidence, protection and Production; mandatory gate failure stops deployment, no inference or paid resources | User interrupted deployment completion scope |
 | 2026-12-04 | security | Approved dedicated frontend Preview BACKEND_PROTECTION_BYPASS_SECRET using the existing backend token and exactly one frontend-only protected replacement; reuse verified backend, preserve credentials/Production/protection/evidence, no inference or paid resources; stop on a mandatory failure | User final frontend recovery scope |
+| 2026-12-04 | security | Fix pasted CI pytest failures with isolated local fixtures and Node 24 setup; retain deployment safeguards, existing evidence and hosted resources | User CI failure repair request |
 **Note:** MUST log any user correction or constraint in the table above.
 Categories: `architecture`, `security`, `UX`, `performance`
 

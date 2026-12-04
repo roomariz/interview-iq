@@ -1,5 +1,7 @@
 # InterviewIQ user manual
 
+Local CI regression checks use synthetic data and leave the hosted Preview unchanged.
+
 Protected Preview access and the latest deployment verification are recorded in
 [frontend recovery results](frontend-bypass-recovery.md). Provider availability
 checks do not establish that a real provider key can perform inference.

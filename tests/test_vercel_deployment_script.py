@@ -23,8 +23,14 @@ def run_script(arguments):
                           capture_output=True, text=True, timeout=120)
 
 
+def verification_directory(prefix):
+    parent = ROOT / ".verification-local"
+    parent.mkdir(parents=True, exist_ok=True)
+    return tempfile.TemporaryDirectory(prefix=prefix, dir=parent)
+
+
 def test_powershell_transport_contexts_secrets_recovery_and_inference_guards():
-    with tempfile.TemporaryDirectory(prefix="vercel-checks-", dir=ROOT / ".verification-local") as work:
+    with verification_directory("vercel-checks-") as work:
         result = run_script([str(ROOT / "tests/vercel_script_checks.ps1"), "-Root", str(ROOT), "-Work", work])
         assert result.returncode == 0, result.stdout + result.stderr
         assert "deployment-script assertions" in result.stdout
@@ -42,7 +48,7 @@ def test_invalid_execution_modes_stop_before_network_or_secrets(arguments):
 
 
 def test_offline_dry_run_never_executes_cli_and_cannot_authorise_deployment():
-    with tempfile.TemporaryDirectory(prefix="vercel-offline-", dir=ROOT / ".verification-local") as work:
+    with verification_directory("vercel-offline-") as work:
         cli = Path(work) / "never.js"
         cli.write_text('throw new Error("Dry-run executed the CLI");')
         result = run_script([str(ROOT / "scripts/deploy-vercel.ps1"), "-DryRun", "-Offline",
@@ -54,7 +60,7 @@ def test_offline_dry_run_never_executes_cli_and_cannot_authorise_deployment():
 
 
 def test_safe_status_categories_and_existing_backend_only_recovery():
-    with tempfile.TemporaryDirectory(prefix="vercel-recovery-", dir=ROOT / ".verification-local") as work:
+    with verification_directory("vercel-recovery-") as work:
         result = run_script([str(ROOT / "tests/vercel_recovery_checks.ps1"), "-Root", str(ROOT), "-Work", work])
         assert result.returncode == 0, result.stdout + result.stderr
         assert "safe diagnostic/recovery assertions" in result.stdout
@@ -62,7 +68,7 @@ def test_safe_status_categories_and_existing_backend_only_recovery():
 
 def test_online_plan_and_approval_fail_closed_with_synthetic_cli():
     projects = json.loads((ROOT / "scripts/vercel/projects.json").read_text())
-    with tempfile.TemporaryDirectory(prefix="vercel-approval-", dir=ROOT / ".verification-local") as work:
+    with verification_directory("vercel-approval-") as work:
         cli = Path(work) / "synthetic-cli.js"
         marker = Path(work) / "unauthorised-mutation.txt"
         cli.write_text("const projects=" + json.dumps(projects) + ";const marker=" + json.dumps(str(marker)) + ";" + r'''
