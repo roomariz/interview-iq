@@ -71,8 +71,11 @@ test("keyboard interactions expose expanded states, dialog roles, input values a
   nodes = await capture("mobile-drawer");
   expect(nodes.some(node => node.role?.value === "dialog" && node.name?.value === "Documentation" && node.properties?.some(p => p.name === "modal" && p.value.value === true))).toBe(true);
   await page.keyboard.press("Escape");
+  // Native focus restoration precedes the close handler, which also restores Menu focus.
+  await expect(page.locator(".docs-drawer nav")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Menu", exact: true })).toBeFocused();
   await page.getByLabel("Documentation theme").focus();
+  await expect(page.getByLabel("Documentation theme")).toBeFocused();
   await page.keyboard.press("Home"); await page.keyboard.press("ArrowDown");
   await expect(page.getByLabel("Documentation theme")).toHaveValue("light");
   await capture("theme-light");
