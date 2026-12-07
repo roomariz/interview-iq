@@ -1,0 +1,3 @@
+# Publication approvals bind exact content and asset bytes across operating systems.
+/web/content/docs/** -text
+/web/public/docs-assets/** -text

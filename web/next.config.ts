@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { isProduction } from "./lib/indexing";
 const config: NextConfig = {
   poweredByHeader: false,
   async headers() {
@@ -8,6 +9,9 @@ const config: NextConfig = {
       { key: "X-Frame-Options", value: "DENY" },
       { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
       { key: "Cache-Control", value: "no-store" },
+      ...(!isProduction() ? [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] : []),
+    ] }, { source: "/api/:path*", headers: [
+      { key: "X-Robots-Tag", value: "noindex, nofollow" },
     ] }];
   },
 };

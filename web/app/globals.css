@@ -15,6 +15,7 @@ button.large { padding: 16px 27px; font-size: 17px; }
 .brand > span:last-child { color: var(--blue); }
 .brand-icon { display: grid; place-items: center; width: 39px; height: 39px; margin-right: 10px; border-radius: 11px; color: white; background: var(--blue); font-size: 23px; letter-spacing: -2px; padding-right: 2px; }
 .topbar-note { color: var(--muted); font-size: 13px; flex: 1; }
+.app-docs-link { color: var(--blue); font-size: 13px; font-weight: 600; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
 .badge, .pill { display: inline-block; border: 1px solid #d6e0fa; background: #eef3ff; color: #2752ba; border-radius: 5px; padding: 4px 9px; font-size: 10px; letter-spacing: 1.2px; font-weight: 700; }
 .demo-banner { padding: 11px 4.5%; font-size: 12px; background: #fff7e7; border-bottom: 1px solid #ebdfc7; color: #6e5933; }
 .layout { max-width: 1440px; margin: 34px auto 60px; padding: 0 4.5%; display: grid; grid-template-columns: 245px minmax(0, 1fr); gap: 28px; align-items: start; }
@@ -102,7 +103,7 @@ pre { max-height: 550px; overflow: auto; font-size: 12px; padding: 20px; backgro
 .footer { text-align: center; color: #7c8a95; font-size: 11px; padding: 30px; border-top: 1px solid var(--line); }
 @media (max-width: 1000px) { .layout { grid-template-columns: 205px minmax(0, 1fr); gap: 18px; padding: 0 3%; } .card { padding: 23px; } .welcome { gap: 35px; } .score-row { grid-template-columns: 1.5fr 1fr 45px; } .score-row small { grid-column: 1 / -1; } }
 @media (max-width: 740px) {
-  .topbar { padding: 15px 5%; gap: 15px; justify-content: space-between; } .topbar-note { display: none; } .badge { font-size: 8px; }
+  .topbar { padding: 15px 5%; gap: 15px; justify-content: space-between; flex-wrap: wrap; } .topbar-note { display: none; } .badge { font-size: 8px; }
   .layout { display: flex; flex-direction: column; padding: 0 5%; margin: 24px 0 45px; } main { width: 100%; }
   .sidebar { width: 100%; padding: 18px; } .sidebar h2, .sidebar .privacy { display: none; } dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .sidebar-actions { margin-top: 15px; } .sidebar-section { margin-top: 14px; } .form-grid { grid-template-columns: 1fr; gap: 20px; }

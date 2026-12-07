@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="220" viewBox="0 0 760 220" role="img" aria-labelledby="title desc">
+  <title id="title">InterviewIQ request boundaries</title>
+  <desc id="desc">Browser to Next.js proxy to FastAPI to provider, with Redis resource controls below FastAPI.</desc>
+  <rect width="760" height="220" rx="8" fill="#f5f7f9"/>
+  <g fill="#ffffff" stroke="#425460" stroke-width="2">
+    <rect x="20" y="40" width="145" height="65" rx="6"/>
+    <rect x="210" y="40" width="155" height="65" rx="6"/>
+    <rect x="410" y="40" width="145" height="65" rx="6"/>
+    <rect x="600" y="40" width="140" height="65" rx="6"/>
+    <rect x="410" y="145" width="145" height="55" rx="6"/>
+    <path d="M165 72H203 M195 65L203 72L195 79 M365 72H403 M395 65L403 72L395 79 M555 72H593 M585 65L593 72L585 79 M482 105V138 M475 130L482 138L489 130" fill="none"/>
+  </g>
+  <g fill="#172b39" font-family="Arial, Helvetica, sans-serif" font-size="16" text-anchor="middle">
+    <text x="92" y="78">Browser</text><text x="287" y="78">Next.js proxy</text>
+    <text x="482" y="78">FastAPI</text><text x="670" y="78">Provider</text>
+    <text x="482" y="178">Redis controls</text>
+  </g>
+</svg>
