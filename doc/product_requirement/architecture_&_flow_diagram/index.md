@@ -1,3 +1,6 @@
+> Current-status clarification — 5 December 2026: Historical design diagrams: these images show an earlier frontend and proposed richer CV, distribution and follow-up flows. They are preserved design evidence, not current runtime diagrams.
+> See the [current capability catalogue](../../../web/content/docs/introduction/capabilities.md). Original text below is preserved.
+
 # Architecture & Flow Diagrams
 
 This directory contains visual diagrams for the Interview Practice App architecture.

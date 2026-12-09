@@ -169,3 +169,82 @@ needed. Provider SDK, evaluation pipeline, proxy privacy, concurrency and browse
 lifecycle regressions use synthetic keys and mocked provider responses only.
 
 Runtime disclosure: context/provider-options responses include server-owned `mock_mode`. The existing installed mock overlay sets this flag; the proxy also retains mock disclosure for the approved permanent mocked destination. The UI and JSON exports use the flag rather than treating an API key or user data as proof of live inference. Ordinary provider responses omit mock notices.
+
+## Documentation foundation
+
+`web/content/docs/` owns reviewed public Markdown. The explicit typed manifest
+tracks all 75 proposed routes; 65 hash-bound approved pages now render locally.
+Run `npm run docs:check` and `npm run docs:generate` inside `web/`; dev/build
+generate the public full-text index before Next.js. After build, run
+`npm run docs:output-check` to inspect publication membership and canary exclusion.
+Changes to approved bytes require a new technical/privacy self-review and hash;
+never auto-promote a draft. The synthetic private canary must remain unpublished.
+No raw HTML/MDX, arbitrary file routes, remote images or backend readers are used.
+The interface uses react-markdown, remark-gfm and build-side Shiki with exact pins.
+All docs are conservatively noindex until separately approved release metadata.
+Existing exact-source release/recovery plans do not authorise this new build.
+
+The [developer guide](../web/content/docs/development/index.md) is the canonical
+expanded setup/workflow reference. Source symbols, requirement IDs and associated
+test paths are checked by docs:check. Revision metadata explicitly identifies an
+unreleased working-tree candidate and separates committed from uncommitted sources.
+The server reader uses React cache to reuse catalogue work within a render;
+CLI publication checks still validate fresh content and asset bytes.
+
+The advanced candidate has 65 approved pages out of 75 tracked routes. Endpoint
+tables/examples and seven scoring rows are source-checked by
+`tests/test_documentation_examples.py` and `web/tests/docs-examples.test.ts`.
+Historical source-bound release tooling still expects `/docs` to be absent;
+prepare a new reviewed release proposal before changing that safeguard.
+See [advanced acceptance](documentation-portal/advanced/documentation-phase-5-acceptance-report.md)
+for actual checks and unresolved size budgets; approval does not mean deployment.
+
+## Documentation performance remediation
+
+`docs:generate` creates approved-only navigation metadata, packed article markup
+and a versioned term-membership index. Dev/build/typecheck/test generate these
+ignored projections first. Never edit generated files or publish private article
+JSON. `render.tsx` verifies approved hashes and the safe AST before producing static
+markup; tag interning only compacts its Flight transport. Full articles remain SSR.
+`reading.tsx` enhances native links, copy controls and TOCs through delegation.
+
+Search retains every normalised term and canonical heading; shared metadata supplies
+display fields. Visible results fetch existing static HTML for original excerpts
+with three cancellable workers and in-memory caching. Descriptions remain the
+pending/error fallback. Phrase/occurrence ranking would require revisiting this
+representation. Run all65 extraction/ranking regressions before changing it.
+See the [remediation reports](documentation-portal/performance/documentation-phase-5a-acceptance-report.md)
+for exact byte budgets, source safety, evidence and future expansion limits.
+
+## Engineering portfolio projection
+
+The approved 75-entry manifest remains the only route source. The portfolio groups
+ten study topics into four case pages, plus history/skills and qualified attribution.
+Existing 65 canonical articles are retained. Engineering/resources hubs derive
+their child directories from approvals rather than a second route catalogue.
+
+The search projection is now version 2: sorted unique terms with ascending page-ID
+memberships, plus canonical headings. Decoding reconstructs the exact earlier
+per-page term sets. A shared dictionary covers repeated tags/text; bounded lossless
+back-references compact remaining Flight strings. Full HTML is expanded during SSR,
+and generation rejects any round-trip difference. This changes documentation
+transport only; it does not change interview state, contracts or backend controls.
+Keep the fixed 2,000,000 HTML / 50,000 search-gzip byte limits and all-page collectors.
+
+
+## Final release verification — 7 December 2026
+
+Duplicate documentation titles now include their section in browser metadata. At heights
+≤500CSSpx the docs header flows with the page to preserve zoomed content access.
+`docs-readiness.spec.ts` checks short reflow, actual CTA contrast and75unique page titles.
+Keep noindex until a reviewed canonical/sitemap policy is separately approved. The
+[release package](documentation-portal/release-readiness/production-release-readiness.md)
+proposes frontend-only deployment; existing two-role/docs404 tooling must not be reused.
+
+
+## Release gate preparation — 7 December 2026
+
+Use `npx tsx scripts/release-inputs.ts snapshot|verify <private-manifest.json>` from web/.
+Read the [source-bound procedure](documentation-portal/release-preparation/source-bound-tooling.md); no deployment command is enabled.
+
+Phase 8B supersedes the earlier pending-indexing/mandatory-human-AT notes: [source, CI and byte binding](documentation-portal/release-candidate/source-and-ci.md); [authorised accessibility revision](documentation-portal/release-candidate/accessibility.md). Deployment-only [source-before diagnostics](documentation-portal/release-readiness/source-before-investigation.md) preserve application bytes and require separate hosted execution approval. [Root-config investigation](../.verification-local/release-candidate/root-config-investigation/checkpoint.md) establishes no restoration rule; the separately authorised [observation and simpler-assurance assessment](../.verification-local/release-candidate/root-fingerprint-observation/checkpoint.md) remains blocked with no further execution authorised. The [prebuilt procedure proposal](documentation-portal/release-readiness/sealed-prebuilt-assessment.md) requires explicit acceptance revisions,credential-absent local packaging proof and genuine staged-runtime validation. The [Production release](../.verification-local/release-candidate/final-production-release/checkpoint.md) is complete:exact approved prebuilt candidate promoted,public search/security/private-route/live smoke pass,previous frontend remainsREADY/rollback-eligible,backend unchanged. Prior request overrun accepted as a testing-procedure deviation;no rebuild/redeploy/source change or liveAI.

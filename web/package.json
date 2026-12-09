@@ -3,19 +3,37 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
-    "build": "next build",
+    "dev": "npm run docs:generate && next dev --hostname 127.0.0.1",
+    "build": "npm run docs:generate && next build",
+    "docs:check": "tsx scripts/docs/check.ts",
+    "docs:generate": "tsx scripts/docs/generate.ts",
+    "docs:output-check": "tsx scripts/docs/output-check.ts",
     "start": "next start --hostname 127.0.0.1",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --noEmit",
-    "test": "tsx --test tests/*.test.ts",
-    "test:e2e": "next build && playwright test"
+    "typecheck": "npm run docs:generate && next typegen && tsc --noEmit",
+    "test": "npm run docs:generate && tsx --test tests/*.test.ts",
+    "test:e2e": "npm run build && playwright test"
   },
-  "engines": { "node": "24.x" },
-  "dependencies": { "next": "16.4.6", "react": "19.3.1", "react-dom": "19.3.1", "zod": "4.6.7" },
+  "engines": {
+    "node": "24.x"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "shiki": "4.6.0",
+    "zod": "4.6.7"
+  },
   "devDependencies": {
-    "@playwright/test": "1.65.1", "@types/node": "26.6.6", "@types/react": "19.3.0",
-    "@types/react-dom": "19.3.0", "eslint": "9.39.5", "eslint-config-next": "16.4.6",
-    "tsx": "4.23.15", "typescript": "6.0.3"
+    "@playwright/test": "1.65.1",
+    "@types/node": "26.6.6",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.4.6",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
   }
 }

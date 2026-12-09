@@ -1,7 +1,5 @@
 # AGENTS.md - Rules for AI Agents
-
 --------------------------------------------------------------------
-
 ## RULE SOURCES
 
 This file is the primary control file.
@@ -16,9 +14,7 @@ Precedence:
 1. AGENTS.md
 2. project_rules.md
 3. general_rules.md
-
 --------------------------------------------------------------------
-
 ## CRITICAL: Rules Before Every Run
 
 For full rule definitions, refer to:
@@ -42,7 +38,6 @@ For full rule definitions, refer to:
 13. **Standardise to British English** across docs, prompts, and user-facing text, including `behavioural`
 
 --------------------------------------------------------------------
-
 ## AUTHORITY & SCOPE
 
 **Precedence Order:**
@@ -59,7 +54,6 @@ For full rule definitions, refer to:
 - If unsure, ask - never guess
 
 --------------------------------------------------------------------
-
 ## PROJECT INDEX - Quick Reference
 
 **NOTE:** This section is for reference only. Rules above take precedence.
@@ -128,7 +122,6 @@ PRD → Architecture → Features → Mockups
 | `web/tests/` and `web/e2e/` | Frontend unit, contract and browser tests |
 
 --------------------------------------------------------------------
-
 ## AGENT HISTORY & DECISIONS LOG
 
 **Purpose:** Track user preferences, decisions, and past warnings so agents avoid repeating mistakes.
@@ -213,11 +206,35 @@ PRD → Architecture → Features → Mockups
 | 2026-12-04 | security | Fix pasted CI pytest failures with isolated local fixtures and Node 24 setup; retain deployment safeguards, existing evidence and hosted resources | User CI failure repair request |
 | 2026-12-04 | security | Prepare final public Production release read-only using accepted Preview and user-confirmed inference; plan/configuration/rollback and focused checks only; separate approval for deployment/settings/rotation/paid resources/additional inference | User Production readiness scope |
 | 2026-12-04 | security | Fix pasted Linux CI hidden-file cleanup failures in isolated recovery fixtures; preserve manifest rejection and hosted resources; commit locally without pushing | User CI failure follow-up during local commit |
-**Note:** MUST log any user correction or constraint in the table above.
-Categories: `architecture`, `security`, `UX`, `performance`
+| 2026-12-04 | architecture | Implement documentation foundation locally under /docs using the approved Markdown design; preserve staged audits/plans, interview state and backend controls; reviewed representative pages only, no comprehensive migration, commit, push, deployment or inference | User documentation Phase 3 scope |
+| 2026-12-04 | architecture | Exclude immigration petition terminology from project documentation and future documentation expansion | User terminology constraint |
+| 2026-12-05 | architecture | Complete documentation expansion, source traceability, dependency remediation and local quality gates; preserve staged work/evidence; no commit, push, deployment or subsequent phase | User full Phase 4 continuation scope |
+| 2026-12-07 | architecture | Advanced technical documentation and API examples locally only; preserve staged work, runtime controls and historical evidence; no commit, push, deploy, live inference, cloud changes or Phase 6 | User documentation Phase 5 scope |
+| 2026-12-07 | performance | Phase 5A preserves all 65 pages, original budgets/methodology and 68 staged paths; local remediation/verification only, no Phase 6, commit, push, deployment, inference or Production changes | User performance acceptance constraints |
+| 2026-12-07 | architecture | Phase 6 completes only the approved 75-route portfolio locally; preserve the exact 68-path Git index while allowing necessary unstaged edits, all 65 earlier articles and fixed budgets; qualified attribution, no commit/push/deploy/inference/Production changes or Phase 7 | User portfolio scope and index-preservation clarification |
+| 2026-12-07 | security | Phase 7 verifies all75 routes locally; preserve exact68-path Git index and pre-existing work, permit scoped unstaged corrections; no commit/push/deploy/Production changes/live inference/hosted load or Phase8 | User comprehensive release-readiness scope |
+| 2026-12-07 | security | Phase 8A prepares release gates/frontend-only source binding, CI/indexing/AT/hosted/rollback proposals; preserve exact index and unstaged work, no commit/push/remote CI/deploy/promote/rollback/Production changes/inference or Phase8B | User pre-release preparation scope |
+| 2026-12-07 | security | Phase 8B permits scoped local indexing, packaging, source/CI verification and release proposals; preserve exact 68-path index and all prior work; no staging/commit/push/remote CI/cloud/deploy/inference or Phase 8C | User release-candidate scope |
+| 2026-12-07 | UX | Explicit acceptance revision: browser trees, semantics, keyboard/focus, scans, zoom/reflow/contrast are required; audible screen-reader and physical braille testing are recommended future enhancements, not mandatory gates; no human-verification or WCAG-certification claim | User accessibility criteria revision |
+| 2026-12-07 | security | Phase 8B.1 authorises read-only existing hosted metadata and bounded public checks; preserve index/source/evidence, no secret values, cloud writes, Git publication/CI, inference, Redis, build/deploy/promotion/rollback; stop and record unavailable access | User read-only hosted verification scope |
+| 2026-12-07 | security | Phase 8B.1A permits supported personal-scope connector consent and remaining read-only verification only; preserve all baselines; no secrets, resource changes, Git publication/CI, builds/deploy/promotion/rollback/inference or Phase 8B.2 | User access-restoration scope |
+| 2026-12-07 | architecture | Working feature branch is frontend-update; Vercel Production branch is main; current Production CLI artefacts can name frontend-update as source; preserve both branches and hosted settings, no merge/push/deploy | User branch and Vercel-main clarification |
+| 2026-12-07 | security | Phase 8B.1B reuses browser evidence and checks compatibility/recovery read-only; no connector retries, secrets, Redis, code/content changes, Git publication/CI, cloud writes, deployment or rollback; preserve 68/407/75/152 baselines and stop before 8B.2 | User final hosted-verification scope |
+| 2026-12-07 | security | Phase 8B.1C permits one Production catalogue POST with incidental admission and read-only existing CLI checks; preserve 68/407/75/152 baselines, no retries/direct Redis/secrets/inference/cloud changes/Git publication/build/deploy/recovery or Phase8B.2 | User final hosted compatibility scope |
+| 2026-12-07 | security | Phase 8B.2 permits one isolated codex/docs-release local commit from the exact152-file export and local exact-source tests; preserve original68-path index/development work/407inputs/75approvals; no push/remote CI/hosted build/cloud/deploy/promotion/recovery/inference or Phase8B.3 | User isolated release-commit scope |
+| 2026-12-07 | security | Phase8B.3 authorises only exact9a4eea1 release-branch push and its remote CI after fresh suppression checks;preserve68/407/75/152 and existing work;no retry/amend/other push/cloud config/Vercel build/deploy/inference/Redis/promotion/recovery or Phase8B.4 | User source-publication scope |
+| 2026-12-07 | UX | Authorised isolated local investigation and smallest theme keyboard correction;preserve keyboard assertions/75approvals/budgets/original work;repeat Linux and frontend checks;propose follow-up only,no staging/commit/push/remote CI/deploy | User CI keyboard correction scope |
+| 2026-12-07 | security | Approved exact two-file keyboard correction follow-up commit/normal release push and exact-SHA CI/artefact completion;preserve original68-path index/source/approvals/failed run;stop on mandatory failure,update records,no hosted build/upload/deploy/promotion/recovery or Phase8B.4 | User Phase8B.3 completion authorisation |
+| 2026-12-08 | security | Phase8B.4A permits secure Production retrieval/backend pinning and exact6cbc49fa frontend-only build verification;preserve68-path index/source/approvals/history;stop on mandatory failure,no source change/commit/push/CI/upload/deploy/promotion/recovery/catalogue/inference/Redis or hosted env write | User environment/build scope |
+| 2026-12-08 | security | Phase8B.4A.1 investigates managed --prod --skip-domain for exact6cbc49fa;draft recipe/criteria revisions and update acceptance/register only;preserve source/index/evidence,no credential retrieval/rotation/protection or hosted-config change/Git publication/CI/upload/build/deploy/promotion/recovery/inference;request separate execution approval | User managed-build review scope |
+| 2026-12-08 | security | Phase8B.4B approves ONE exact6cbc49fa/19bb6fd7 managed --prod --skip-domain build and five attestation revisions;600reads/250candidate/1catalogue caps;stop mandatory failure,no retry/source change/Git/CI/credential/protection/project/backend/domain/promotion/recovery/inference/Redis change;preserve68-path index/source/evidence | User bounded staged-build authorisation |
+| 2026-12-08 | security | Correct failed managed-build procedure locally:authoritative payload config+strict canonical restoration,mocked fail-closed validation;preserve6cbc49fa/68-path index/approvals/failed candidate and evidence;never promote dpl_6cNaAREfmVxRMqW7W9fRy5NDafDA;no protected credentials/settings/Git/CI/upload/hosted build/deploy/promotion/recovery/inference;new deployment needs fresh approval | User procedure-correction scope |
+| 2026-12-08 | security | Phase8B.4B.2 authorises one corrected c361f069 recipe staged frontend build from6cbc49f;max600control reads/250candidate requests/one catalogue admission;stop on mandatory failure,no retry/source/settings/credentials/Git/backend/inference/Redis/promotion/recovery;preserve68-path index and old failed candidate ineligibility | User exact corrected deployment authorisation |
+| 2026-12-08 | security | Investigate dpl_5bVDi8eUQZnwALDDFMhCDmdfZobX read-only; scoped local diagnostics/simulation only, preserve source-before, approvals/budgets, both failed candidates/evidence, release SHA and68-path index; no credentials, commit/push/deploy; unresolved cause requires separately approved diagnostic-only execution | User hosted-failure investigation scope |
+| 2026-12-08 | security | Approved diagnostic/local root investigation and one minimum-evidence observation; root untouched,frontend-only sealed restoration/absent .gitignore authorised. Subsequently focused local-only sealed-source/prebuilt assessment authorised:reuse evidence,address sensitive-variable block,identify explicit acceptance revisions/commands;no secret retrieval,source/settings/credential changes,Git/upload/deploy/promotion/recovery. Preserve68-path index/release/approvals/assets/history,update acceptance/register and stop;subsequently approved prebuilt revisions and one credential-free Linux packaging attempt;official Linux OAuth authorised/completed without token copying;loader cache miss stopped before compilation,no automatic retry or upload;preserve68-path index/all4 rejected records and stop for approval;renewed approval authorised isolated cache preparation and one fresh Linux build:packaging/75approvals/4budgets/output hashes/native dry pass,no upload;runtime/promotion remain separately gated;Phase8B.4B.9 approved ONE sealed prebuilt upload and bounded runtime plan,mandatory-stop/no retry/no credentials/settings/source/Git/backend/domain/promotion/recovery/inference/Redis changes;candidate dpl_BfLC5SA2GCADzCN8us8VWYsBZiJU READY/STAGED but408transport-mode differences stopped before runtime/catalogue,Production/recovery/history/index preserved,Phase8B.4 blocked and noPhase8C;subsequent focused local-only transport assessment authorised:actual CLI/tar/umask/materialisation prove specific mode changes benign,allbytes/links/execute bits strict;propose exact408path revision,not adopted,existingcandidate may resume runtime after approval without redeployment;no source/settings/Git/build/upload/deploy/promotion changes;9Dec user adopted408path revision and authorised existingcandidate runtime plus conditional exact-ID Production promotion without unnecessary checkpoints;catalogue200/setup/75docs pass,search omit-cookies causes protected302;agent prefetch exceeded250cap with1087requests(1POST),stopped beforepromotion,Production/recovery/index/history preserved,no rebuild/redeploy/inference;user then accepted successful evidence and overrun as procedure deviation,authorised targeted outstanding checks and prior conditional promotion without repeatcatalogue/75routes;9Dec exactcandidate promotedREADY/PROMOTED,publicsearch/headers/private/live smoke pass,previousfrontendReady/APIrollback-eligible,backend/settings/env/protection/index/history unchanged,18targetedHTTP/0newcatalogue/AI | User diagnostic,assessment,packaging,staged-execution,permission revision and completed authorised Production release scopes |
+**Note:** MUST log any user correction or constraint in the table above. Categories: `architecture`, `security`, `UX`, `performance`
 
 --------------------------------------------------------------------
-
 ## QUICK COMMANDS
 
 For detailed commands and testing, refer to `/agents/project_rules.md`.
@@ -225,11 +242,9 @@ For detailed commands and testing, refer to `/agents/project_rules.md`.
 ```bash
 # Install deps
 python -m pip install -r requirements-dev.txt
-
 # Run app
 python -m uvicorn api.index:app --reload
 # Frontend (second terminal): cd web && npm run dev
-
 # Set API key
 export OPENROUTER_API_KEY="your-key"
 ```

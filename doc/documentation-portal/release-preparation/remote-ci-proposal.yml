@@ -1,0 +1,88 @@
+# Review draft only. This file is not an active GitHub Actions workflow.
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    env:
+      APP_ENV: test
+      GIT_OPTIONAL_LOCKS: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Record runtimes and require PowerShell
+        run: |
+          python --version
+          node --version
+          command -v pwsh
+          pwsh -NoLogo -NoProfile -Command 'if ($PSVersionTable.PSVersion -lt [version]"7.2") { exit 1 }; $PSVersionTable.PSVersion'
+      - name: Isolated backend dependencies
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install pip==26.3
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          .venv/bin/python -m pip check
+      - run: .venv/bin/python scripts/check_dependency_manifests.py
+      - run: .venv/bin/python -m ruff check .
+      - run: .venv/bin/python -m pytest -ra
+      - name: Audit isolated installed graph
+        run: |
+          python -m venv .audit
+          .audit/bin/python -m pip install pip==26.3 pip-audit==2.10.1
+          app_packages=$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')
+          .audit/bin/python -m pip_audit --strict --path "$app_packages"
+  frontend:
+    runs-on: ubuntu-24.04
+    env:
+      APP_ENV: test
+      NEXT_TELEMETRY_DISABLED: '1'
+      DOCS_EVIDENCE_ROOT: ${{ github.workspace }}/.verification-local/ci-docs
+      BROWSER_API_TRACE: ${{ github.workspace }}/.verification-local/ci-docs/fastapi.jsonl
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - name: Python for mocked browser fixture
+        working-directory: .
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install pip==26.3
+          .venv/bin/python -m pip install -r requirements-dev.txt
+          echo "PYTHON=$GITHUB_WORKSPACE/.venv/bin/python" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run docs:check
+      - run: npm test
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run docs:output-check
+      - run: npm audit --json
+      - name: Bind exact checked-out candidate
+        run: |
+          npx tsx scripts/release-inputs.ts snapshot ../.verification-local/ci-docs/candidate.json
+          npx tsx scripts/release-inputs.ts verify ../.verification-local/ci-docs/candidate.json
+          printf 'commit=%s\n' "$GITHUB_SHA" > ../.verification-local/ci-docs/source-commit.txt
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: verified-source-${{ github.sha }}
+          path: |
+            .verification-local/ci-docs/candidate.json
+            .verification-local/ci-docs/source-commit.txt

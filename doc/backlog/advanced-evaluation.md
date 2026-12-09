@@ -1,3 +1,6 @@
+> Current-status clarification — 5 December 2026: Historical backlog: deterministic parsing and verdict derivation do not make model judgement deterministic. JSON export and browser summary printing are active; a dedicated generated PDF-report endpoint is not.
+> See the [current capability catalogue](../../web/content/docs/introduction/capabilities.md). Original text below is preserved.
+
 # Advanced evaluation and reporting
 
 ## Feature Priority

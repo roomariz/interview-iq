@@ -13,7 +13,7 @@ export function InterviewApp() {
   const latest = s.answers.at(-1);
   const valid = s.answer.trim().length >= 50 && s.answer.trim().length <= 2000 && safeInput(s.answer);
   return <><header className="topbar"><button className="brand" onClick={() => app.reset()} aria-label="InterviewIQ home"><span className="brand-icon" aria-hidden="true">iq</span>Interview<span>IQ</span></button>
-    <span className="topbar-note">A little practice. A lot more confidence.</span>{app.mockMode && <span className="badge">MOCK DEMONSTRATION</span>}</header>
+    <span className="topbar-note">A little practice. A lot more confidence.</span><a className="app-docs-link" href="/docs" target="_blank" rel="noopener" aria-label="Documentation (opens in a new tab)">Documentation ↗</a>{app.mockMode && <span className="badge">MOCK DEMONSTRATION</span>}</header>
     {app.mockMode && <div className="demo-banner" role="note">{demoNotice}</div>}
     <div className={`layout ${s.screen === "welcome" ? "welcome-layout" : ""}`}>
       {s.screen !== "welcome" && <aside className="sidebar no-print"><span className="eyebrow">YOUR INTERVIEW</span><h2>Practice with purpose.</h2>

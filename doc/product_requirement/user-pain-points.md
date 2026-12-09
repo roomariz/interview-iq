@@ -1,3 +1,6 @@
+> Current-status clarification — 5 December 2026: Product motivations, not measured project research: prevalence, adoption and achieved learning outcomes remain unverified.
+> See the [current capability catalogue](../../web/content/docs/introduction/capabilities.md). Original text below is preserved.
+
 ## User Pain Points
 
 ### Pre-Interview Phase

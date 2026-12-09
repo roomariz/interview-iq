@@ -2,7 +2,7 @@
 
 InterviewIQ has two independently deployable applications: the Next.js frontend
 in `web/` and the FastAPI backend at `api.index:app`. Python requires 3.12;
-Node.js requires 22 or newer. The browser calls the same-origin Next.js server
+Node.js requires 24.x, matching web/package.json and CI. The browser calls the same-origin Next.js server
 proxy, which alone holds backend authentication and visitor-signing secrets.
 The backend owns validation, provider calls, scoring, quotas and Redis leases.
 
@@ -57,10 +57,18 @@ authorised by these instructions. Keep existing personal Hobby ownership,
 protected Preview access, inert Production bootstrap, free-only verification
 budgets, authentication, visitor signatures, rate limits, Redis admission and
 lease controls. Both Vercel configurations disable automatic Git deployments.
-The frontend proxy permits loopback or the already approved protected mocked
-backend only, and requires a server-side protection-bypass header remotely.
-Do not widen that allowlist or publish a live frontend without separate approval.
+The frontend proxy permits local loopback, the existing restricted mocked backend,
+or an explicitly pinned trusted HTTPS origin. Remote forwarding requires a
+server-side protection-bypass header; personal-key forwarding requires explicit
+opt-in. Do not change hosted configuration without separate approval.
 
 Use the repository root for the FastAPI Vercel project and `web/` as the
 Next.js project root. See [deployment instructions](doc/vercel-frontend.md),
 [developer manual](doc/developer-manual.md) and [cleanup report](doc/frontend-cleanup-report.md).
+
+## Current documentation
+
+Use the local `/docs` portal for source-reviewed user and developer guides.
+Canonical content lives in `web/content/docs/`; historical designs remain in `doc/`.
+The summary supports browser Print / Save as PDF as well as JSON downloads;
+there is no dedicated generated PDF-report endpoint.

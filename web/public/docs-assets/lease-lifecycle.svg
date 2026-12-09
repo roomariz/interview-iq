@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="280" viewBox="0 0 760 280">
+<rect width="760" height="280" rx="12" fill="#edf3ff"/>
+<path d="M 220 55 L 280 55" stroke="#345281" stroke-width="2" fill="none"/>
+<polygon points="280,55 272,51 272,59" fill="#345281"/>
+<path d="M 470 55 L 530 55" stroke="#345281" stroke-width="2" fill="none"/>
+<polygon points="530,55 522,51 522,59" fill="#345281"/>
+<path d="M 625 85 L 625 170" stroke="#345281" stroke-width="2" fill="none"/>
+<polygon points="625,170 621,162 629,162" fill="#345281"/>
+<path d="M 375 85 L 250 170" stroke="#345281" stroke-width="2" fill="none"/>
+<polygon points="250,170 246,162 254,162" fill="#345281"/>
+<rect x="30" y="25" width="190" height="60" rx="8" fill="#ffffff" stroke="#345281"/>
+<text x="125" y="60" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#152a4a">Atomic acquire</text>
+<rect x="280" y="25" width="190" height="60" rx="8" fill="#ffffff" stroke="#345281"/>
+<text x="375" y="60" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#152a4a">Active / renew</text>
+<rect x="530" y="25" width="190" height="60" rx="8" fill="#ffffff" stroke="#345281"/>
+<text x="625" y="60" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#152a4a">Wait for transports</text>
+<rect x="155" y="170" width="190" height="60" rx="8" fill="#ffffff" stroke="#345281"/>
+<text x="250" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#152a4a">Expiry backstop</text>
+<rect x="530" y="170" width="190" height="60" rx="8" fill="#ffffff" stroke="#345281"/>
+<text x="625" y="205" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#152a4a">Release owner</text>
+</svg>

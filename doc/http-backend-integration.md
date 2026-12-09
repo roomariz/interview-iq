@@ -2,14 +2,15 @@
 
 InterviewIQ has two independently deployable applications: the Next.js frontend
 in `web/` and the FastAPI backend at `api.index:app`. Python requires 3.12;
-Node.js requires 22 or newer. The browser calls the same-origin Next.js server
+Node.js requires 24.x, matching web/package.json and CI. The browser calls the same-origin Next.js server
 proxy, which alone holds backend authentication and visitor-signing secrets.
 The backend owns validation, provider calls, scoring, quotas and Redis leases.
 
 ## Endpoints
 
 All interview endpoints are authenticated POST requests under `/api/interview/`:
-`context`, `question`, `evaluate`, and `example-answer`. `/api/health` is public.
+`providers`, `context`, `question`, `evaluate`, and `example-answer`.
+`/api/health` is application-public; hosted protection may still restrict access.
 The Next.js proxy validates both request and response schemas, sends server-owned
 Bearer authentication and a signed visitor header, refuses redirects and limits
 body sizes. Secrets and upstream error bodies are never returned to the browser.

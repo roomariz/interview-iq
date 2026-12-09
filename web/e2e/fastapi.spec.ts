@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { answer } from "../tests/fixtures";
+const traceFile = resolve(process.env.BROWSER_API_TRACE || "../.verification-local/cleanup/acceptance/fastapi-browser.jsonl");
 
 test.use({ baseURL: "http://127.0.0.1:3002" });
 test("real FastAPI rejects absent authentication and unsigned visitor identity", async ({ request }) => {
@@ -61,7 +62,7 @@ for (const [count, retry] of [[1, false], [5, false], [5, true]] as const) {
     expect(new Set(questions).size).toBe(count);
     const visitor = (await context.cookies()).find(c => c.name === "interviewiq_visitor")!;
     expect(visitor.httpOnly).toBe(true); expect(visitor.sameSite).toBe("Strict");
-    const trace = readFileSync(resolve("../.verification-local/cleanup/acceptance/fastapi-browser.jsonl"), "utf8")
+    const trace = readFileSync(traceFile, "utf8")
       .trim().split("\n").map(line => JSON.parse(line)).filter(row => row.visitor === visitor.value);
     expect(trace.length).toBeGreaterThanOrEqual(1 + count * 2);
     expect(trace.every(row => row.authenticated && row.signed)).toBe(true);
@@ -82,7 +83,6 @@ for (const [count, retry] of [[1, false], [5, false], [5, true]] as const) {
 }
 
 test("restart discards an actual FastAPI provider-boundary response already in flight", async ({ page }) => {
-  const traceFile = resolve("../.verification-local/cleanup/acceptance/fastapi-browser.jsonl");
   const before = readFileSync(traceFile, "utf8").split("\n").filter(line => line.includes("provider_wait")).length;
   await page.goto("/");
   await page.getByRole("button", { name: "Start Setup" }).click();

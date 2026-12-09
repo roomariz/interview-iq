@@ -1,3 +1,6 @@
+> Current-status clarification — 5 December 2026: Product vision and requirements remain authoritative for intent. Implemented capabilities and unsupported outcomes must be checked against the current source-reviewed catalogue; value, fairness, scale and availability statements below are not measured project results.
+> See the [current capability catalogue](../../web/content/docs/introduction/capabilities.md). Original text below is preserved.
+
 # Product Requirement Document (PRD)
 ## Interview Practice App v1.0 — AI-Powered Interview Preparation Platform
 

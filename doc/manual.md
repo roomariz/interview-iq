@@ -64,3 +64,62 @@ Protected hosted demonstrations keep their configured provider and do not accept
 personal keys. Reload provider options if the list could not be loaded.
 
 The mock demonstration badge/banner and illustrative-data notices appear only when the backend reports mocked responses. Real-provider sessions and their JSON downloads omit those notices.
+
+## Documentation portal
+
+Documentation in the application header opens `/docs` in a new tab, preserving
+the interview in its original tab. The portal offers reviewed guides, local
+search and Light/Dark/System themes without an interview or provider key.
+Launch InterviewIQ returns to `/`; it cannot restore a session after refresh.
+Planned categories have no links until their content passes publication review.
+
+The expanded task guides are canonical in [web/content/docs/guides/index.md](../web/content/docs/guides/index.md).
+The summary offers browser Print / Save as PDF in addition to JSON downloads;
+this is not a dedicated generated PDF-report endpoint. See the
+[capability catalogue](../web/content/docs/introduction/capabilities.md).
+
+Advanced AI, scoring, API, security, testing and operations references are available
+in the local portal. Synthetic API examples are inert; no live playground exists.
+The advanced candidate remains unreleased and its performance acceptance gates
+must be read separately from page approval.
+
+Local performance remediation is accepted for all 65 reviewed pages. Sidebar
+categories reveal their links when opened; without JavaScript, category hubs
+still lead to every published guide. Search initially shows page descriptions,
+then original contextual excerpts as visible results load. See the
+[local acceptance record](documentation-portal/performance/documentation-phase-5a-acceptance-report.md).
+Hosted release and manual accessibility checks remain separate.
+
+The local engineering portfolio adds history/skills, qualified contributions,
+four consolidated case studies and intended applications. Resources add roadmap,
+glossary and references. All 75 planned routes now have reviewed content; local
+eligibility does not mean hosted release. Start at `/docs/engineering` and follow
+its reviewed directory or search for a case-study heading.
+
+
+## Final release verification — 7 December 2026
+
+All75documentation routes are reviewed locally. Search, directories and source information
+are available without interview requests. Short-height/zoomed readers can scroll the header
+away to reach the article. Hosted release and assistive-technology review remain separate;
+see [local verification](documentation-portal/release-readiness/acceptance-report.md).
+
+
+## Release gate preparation — 7 December 2026
+
+All75documentation pages remain reviewed locally; Production release and indexing changes
+are pending approval. This preparation changes release verification only. See the
+[approval package](documentation-portal/release-preparation/approval-package.md).
+
+## Release-candidate verification — 7 December 2026
+
+The approved local indexing policy allows the root and all75 approved documentation routes only
+in Production; Preview/development remain noindex. No hosted change has been made.
+Accessibility acceptance now uses comprehensive browser/keyboard evidence; audible/braille tests
+are recommended future work. See [current acceptance](documentation-portal/release-candidate/acceptance-report.md).
+
+The staged hosted source-verification failure remains blocked. [Investigation and diagnostic proposal](documentation-portal/release-readiness/source-before-investigation.md) do not change app behaviour or authorise a release.
+
+Local root-configuration investigation did not reproduce the hosted transformation; release remains blocked. [Evidence and checkpoint](../.verification-local/release-candidate/root-config-investigation/checkpoint.md). The authorised [hosted observation](../.verification-local/release-candidate/root-fingerprint-observation/checkpoint.md) obtained an unmatched fingerprint; it does not authorise release.
+
+A [sealed prebuilt release assessment](documentation-portal/release-readiness/sealed-prebuilt-assessment.md) recommends separate local packaging and genuine staged-runtime checks. It is a proposal; the app and release status are unchanged. The [Production release](../.verification-local/release-candidate/final-production-release/checkpoint.md) is complete:exact approved prebuilt candidate promoted,public search/security/private-route/live smoke pass,previous frontend remainsREADY/rollback-eligible,backend unchanged. Prior request overrun accepted as a testing-procedure deviation;no rebuild/redeploy/source change or liveAI.

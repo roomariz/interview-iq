@@ -1,3 +1,6 @@
+> Current-status clarification — 5 December 2026: This is a phased product vision, not a delivery checklist. Current behaviour includes pasted context, displayed follow-up probes, JSON downloads and browser summary printing; file uploads and an answerable follow-up branch are not delivered.
+> See the [current capability catalogue](../../web/content/docs/introduction/capabilities.md). Original text below is preserved.
+
 Note: The features listed below represent the full phased product vision. Phase 1 is the MVP, with later phases adding personalisation, advanced evaluation, and growth capabilities.
 
 ## Features

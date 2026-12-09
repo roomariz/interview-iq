@@ -1,3 +1,6 @@
+> Current-status clarification — 5 December 2026: Current boundaries distinguish field characters from HTTP bytes; personal keys are temporary and opt-in where hosted. Historical size and storage promises below are requirements, not current runtime guarantees.
+> See the [current capability catalogue](../../web/content/docs/introduction/capabilities.md). Original text below is preserved.
+
 ## Edge Cases & Security Considerations
 
 Requirements include planned scenarios; ticks are not verification evidence.

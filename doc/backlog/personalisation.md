@@ -1,3 +1,6 @@
+> Current-status clarification — 5 December 2026: Historical backlog: completion ticks record earlier work/design and do not establish current routed features. The current UI accepts pasted CV/JD text; it has no PDF upload or rich CV editor.
+> See the [current capability catalogue](../../web/content/docs/introduction/capabilities.md). Original text below is preserved.
+
 # Personalisation and adaptation
 
 ## Feature Priority
